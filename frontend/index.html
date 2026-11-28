@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#E4E4E5" />
+    <meta name="theme-color" content="#292929" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Notas" />
@@ -23,6 +23,7 @@
     <script src="src/js/core/state.js" defer></script>
     <script src="src/js/core/ui.js" defer></script>
     <script src="src/js/components/theme.js" defer></script>
+    <script src="src/js/components/theme-background-picker.js" defer></script>
     <script src="src/js/features/rich-content.js" defer></script>
     <script src="src/js/core/notes-utils.js" defer></script>
     <script src="src/js/auth/site-auth.js" defer></script>
@@ -34,11 +35,6 @@
   </head>
   <body>
     <section class="auth-shell" id="authScreen" aria-labelledby="authTitle">
-      <button class="theme-toggle auth-theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Tema oscuro" title="Cambiar a tema oscuro" data-theme-toggle>
-        <span class="theme-toggle__thumb" aria-hidden="true"></span>
-        <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-        <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>
-      </button>
       <div class="auth-card">
       
         <h1 id="authTitle">Inicia sesión</h1>
@@ -98,10 +94,6 @@
               <div class="settings-menu" id="settingsMenu" role="region" aria-label="Ajustes" hidden>
                 <span class="settings-menu__title">Ajustes</span>
                 <div class="settings-menu__options">
-                  <button class="settings-menu__option" id="fontSizeOption" type="button" aria-expanded="false" aria-disabled="true" aria-controls="fontSizeDialog">
-                    <span>Formato</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                  </button>
                   <div class="settings-menu__toggle">
                     <span class="settings-menu__toggle-copy">
                       <label for="developerModeToggle">Modo desarrollador</label>
@@ -119,11 +111,7 @@
             </div>
           </nav>
           <div class="app-header__user-tools">
-            <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="Tema oscuro" title="Cambiar a tema oscuro" data-theme-toggle>
-              <span class="theme-toggle__thumb" aria-hidden="true"></span>
-              <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-              <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"/></svg>
-            </button>
+            <theme-background-picker></theme-background-picker>
             <div class="account-menu">
               <button class="account-avatar" id="accountToggle" type="button" aria-label="Mostrar nombre de usuario" aria-expanded="false" aria-controls="accountPopover">U</button>
               <div class="account-popover" id="accountPopover" role="dialog" aria-labelledby="accountPopoverName" tabindex="-1" hidden>
@@ -140,7 +128,6 @@
       <div class="note-tabbar-shell">
         <div class="note-tabbar">
           <div class="note-tabbar__label">
-   
             <span class="note-tabbar__count" id="noteCount"></span>
           </div>
           <div class="note-tabbar__content">

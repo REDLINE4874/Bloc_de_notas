@@ -284,13 +284,10 @@ async function closeNoteTab(noteId) {
   (activeTab || openMyNotes).focus();
 }
 
-themeToggles.forEach((toggle) => toggle.addEventListener("click", toggleTheme));
 initializeTheme();
 settingsButton.addEventListener("click", () => {
   const willOpen = settingsMenu.hidden;
   settingsMenu.hidden = !willOpen;
   settingsButton.setAttribute("aria-expanded", String(willOpen));
-  if (willOpen) fontSizeOption.focus();
-  else fontSizeOption.setAttribute("aria-expanded", "false");
 });
 

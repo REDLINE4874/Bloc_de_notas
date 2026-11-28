@@ -1,0 +1,133 @@
+/* Fondo personalizado global y contraste, con la misma lógica de Manual. */
+:root[data-theme="dark"] body.custom-background .auth-shell {
+  background: var(--page);
+}
+
+:root[data-theme="dark"] body.custom-background .app-header {
+  background: var(--header);
+  color: var(--nav-tab-text);
+  --text: var(--nav-tab-text);
+  --text-soft: var(--nav-tab-text);
+  --text-strong: var(--nav-tab-text);
+  --muted: var(--nav-tab-text);
+  --muted-strong: var(--nav-tab-text);
+}
+
+:root[data-theme="dark"] body.custom-background .app-header svg,
+:root[data-theme="dark"] body.custom-background .app-header .material-symbols-outlined {
+  color: var(--icon-accent);
+}
+
+:root[data-theme="dark"] body.custom-background .app-header .section-icon-button[aria-current="page"] svg,
+:root[data-theme="dark"] body.custom-background .app-header .section-icon-button[aria-current="page"] .material-symbols-outlined {
+  color: var(--custom-control-text);
+}
+
+:root[data-theme="dark"] body.custom-background .app-header .icon-button:hover {
+  background: var(--hover);
+}
+
+:root[data-theme="dark"] body.custom-background .note-tabbar-shell {
+  background: var(--tabbar-background);
+  color: var(--nav-tab-text);
+  --text: var(--nav-tab-text);
+  --text-soft: var(--nav-tab-text);
+  --text-strong: var(--nav-tab-text);
+  --muted: var(--nav-tab-text);
+  --muted-strong: var(--nav-tab-text);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 16%);
+}
+
+:root[data-theme="dark"] body.custom-background .note-tabbar-shell svg,
+:root[data-theme="dark"] body.custom-background .note-tabbar-shell .material-symbols-outlined {
+  color: var(--icon-accent);
+}
+
+body.custom-background .section-icon-button[aria-current="page"],
+body.custom-background .tab-create:hover,
+body.custom-background .settings-menu__option:hover,
+body.custom-background .settings-menu__option[aria-expanded="true"] {
+  background: var(--custom-control-background);
+  color: var(--custom-control-text);
+}
+
+body.custom-background .tab-create:hover svg,
+body.custom-background .settings-menu__option:hover svg,
+body.custom-background .settings-menu__option[aria-expanded="true"] svg {
+  color: var(--custom-control-text);
+}
+
+body.custom-background :focus-visible { outline-color: var(--custom-accent-text); }
+
+body.custom-background .settings-menu,
+body.custom-background .account-popover,
+body.custom-background .note-find,
+body.custom-background .format-dialog,
+body.custom-background .note-context-menu,
+body.custom-background .share-dialog,
+body.custom-background .confirm-dialog {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+body.custom-background .format-dialog:not(.is-selection-toolbar) .format-toolbar {
+  gap: 12px;
+  background: transparent;
+}
+
+body.custom-background .format-dialog:not(.is-selection-toolbar) .format-toolbar__field {
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px;
+  background: var(--input-surface);
+}
+
+body.custom-background .format-dialog:not(.is-selection-toolbar) .format-toolbar__field-label {
+  color: var(--text);
+  opacity: .82;
+}
+
+body.custom-background .format-dialog:not(.is-selection-toolbar) .format-toolbar .share-select__trigger {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+body.custom-background .format-dialog:not(.is-selection-toolbar) .format-toolbar__button {
+  border-radius: 7px;
+}
+
+body.custom-background .format-dialog:not(.is-selection-toolbar) .format-toolbar__button[aria-pressed="true"] {
+  background: var(--custom-control-background);
+  color: var(--custom-control-text);
+}
+
+body.custom-background .note-date,
+body.custom-background .button--danger,
+body.custom-background .action-icon-button--danger,
+body.custom-background .status.is-error {
+  color: var(--danger);
+}
+
+body.custom-background .button--primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+body.custom-background .confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 56%);
+}
+
+body.custom-background .button--confirm-danger {
+  border: 1px solid color-mix(in srgb, var(--custom-danger-text) 48%, transparent);
+  background: var(--custom-control-background);
+  color: var(--custom-control-text);
+}
+
+body.custom-background .button--confirm-danger:hover {
+  background: var(--custom-control-hover);
+  color: var(--custom-control-text);
+}

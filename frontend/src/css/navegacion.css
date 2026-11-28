@@ -15,7 +15,6 @@
 :root:not([data-theme="dark"]) .app-header .icon-button:hover { background: rgb(242 242 245 / 14%); }
 :root:not([data-theme="dark"]) .app-header .section-icon-button[aria-current="page"] { background: rgb(242 242 245 / 18%); color: #F2F2F5; }
 :root:not([data-theme="dark"]) .app-header .icon-button:focus-visible { outline: 2px solid #C9C9D2; outline-offset: 2px; }
-:root:not([data-theme="dark"]) .app-header .theme-toggle:not([aria-checked="true"]) .theme-toggle__icon--sun { color: #0E0E10; }
 :root:not([data-theme="dark"]) .app-header .floating-label,
 :root:not([data-theme="dark"]) .note-tabbar-shell .floating-label { background: #F2F2F5; color: #232327; }
 :root:not([data-theme="dark"]) .app-header .account-avatar { background: #C9C9D2; color: #232327; }

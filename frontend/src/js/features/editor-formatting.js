@@ -535,7 +535,7 @@ function positionSelectionFormatToolbar(range = savedEditorSelection) {
 }
 
 function openFormatDialog(selectionToolbar = false) {
-  if (fontSizeOption.getAttribute("aria-disabled") === "true") return;
+  if (noteContent.getAttribute("contenteditable") !== "true") return;
   if (fontSizeDialog.open) {
     if (selectionToolbarMode && !selectionToolbar) closeFormatDialog(true, false);
     else if (selectionToolbarMode && selectionToolbar) {
@@ -553,7 +553,6 @@ function openFormatDialog(selectionToolbar = false) {
   pendingEditorSelection = activeSelection || (savedSelectionIsActive ? savedEditorSelection.cloneRange() : null);
   savedEditorSelection = pendingEditorSelection?.cloneRange() || null;
   if (selectionToolbar) selectionToolbarDismissed = false;
-  fontSizeOption.setAttribute("aria-expanded", "false");
   settingsMenu.hidden = true;
   settingsButton.setAttribute("aria-expanded", "false");
   selectionToolbarMode = selectionToolbar;
@@ -575,8 +574,7 @@ function openFormatDialog(selectionToolbar = false) {
 }
 
 function canEditCurrentNoteContent() {
-  return noteContent.getAttribute("contenteditable") === "true"
-    && fontSizeOption.getAttribute("aria-disabled") !== "true";
+  return noteContent.getAttribute("contenteditable") === "true";
 }
 
 function openSelectionFormatToolbar() {
@@ -853,7 +851,6 @@ if (!("focusGroup" in HTMLElement.prototype)) {
   });
 }
 
-fontSizeOption.addEventListener("click", () => openFormatDialog());
 textColorPickerTrigger.addEventListener("click", openTextColorPalette);
 resetTextColor.addEventListener("pointerdown", (event) => event.preventDefault());
 resetTextColor.addEventListener("click", () => selectTextColor(""));
@@ -1052,7 +1049,6 @@ document.addEventListener("click", (event) => {
   if (settingsMenu.hidden || event.target.closest(".settings-control")) return;
   settingsMenu.hidden = true;
   settingsButton.setAttribute("aria-expanded", "false");
-  fontSizeOption.setAttribute("aria-expanded", "false");
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !settingsMenu.hidden) {

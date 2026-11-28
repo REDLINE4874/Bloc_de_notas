@@ -136,7 +136,6 @@ function renderEditor() {
   const note = currentNote();
   const editable = Boolean(note && canEditNote(note));
   if (note) markSharedNoteAsRead(note);
-  fontSizeOption.setAttribute("aria-disabled", String(!note || !canEditNote(note)));
   emptyState.hidden = Boolean(note);
   noteEditor.hidden = !note;
   if (!note) {

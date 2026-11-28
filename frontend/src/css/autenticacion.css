@@ -5,7 +5,7 @@
   min-height: 100dvh;
   place-items: center;
   padding:
-    max(72px, calc(52px + env(safe-area-inset-top, 0px)))
+    max(24px, calc(24px + env(safe-area-inset-top, 0px)))
     max(16px, env(safe-area-inset-right, 0px))
     max(24px, env(safe-area-inset-bottom, 0px))
     max(16px, env(safe-area-inset-left, 0px));
@@ -13,12 +13,6 @@
 }
 :root:not([data-theme="dark"]) .auth-shell { background: linear-gradient(135deg, #9A9AA6 0%, #C9C9D2 48%, #F2F2F5 100%); }
 :root[data-theme="dark"] .auth-shell { background: linear-gradient(135deg, #292929 0%, #303030 52%, #414141 100%); }
-.theme-toggle.auth-theme-toggle {
-  position: fixed;
-  z-index: 100;
-  top: max(20px, env(safe-area-inset-top, 0px));
-  right: max(20px, env(safe-area-inset-right, 0px));
-}
 .auth-card { width: min(100%, 420px); min-width: 0; padding: 34px; background: var(--surface); }
 :root:not([data-theme="dark"]) .auth-card { background: #F2F2F5; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-size: 19px; font-weight: 700; text-decoration: none; }
@@ -40,48 +34,6 @@
 .button--quiet { background: var(--surface-soft); color: var(--text-soft); }
 .button--quiet:hover { background: var(--hover); }
 .button--danger { color: var(--danger); }
-.theme-toggle {
-  position: relative;
-  display: inline-flex;
-  width: 68px;
-  height: 36px;
-  min-height: 36px;
-  flex: 0 0 auto;
-  overflow: hidden;
-  border: 0;
-  border-radius: 999px;
-  padding: 0;
-  background: #d8d8d8;
-  box-shadow: none;
-  cursor: pointer;
-  transition: border-color .2s ease, background .2s ease, transform .15s ease;
-}
-.theme-toggle:hover { background: #cecece; }
-.theme-toggle:active { transform: scale(.95); }
-.theme-toggle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.theme-toggle__thumb {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform .22s cubic-bezier(.2, .8, .2, 1);
-}
-.theme-toggle[aria-checked="true"] { background: #171717; }
-.theme-toggle[aria-checked="true"]:hover { background: #222; }
-.theme-toggle[aria-checked="true"] .theme-toggle__thumb { transform: translateX(32px); background: #292929; }
-.theme-toggle__icon { position: absolute; z-index: 1; top: 9px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.4; pointer-events: none; transition: color .18s ease; }
-.theme-toggle__icon--sun { left: 9px; }
-.theme-toggle__icon--moon { right: 9px; }
-.theme-toggle__icon--sun circle { fill: currentColor; }
-.theme-toggle__icon--moon { fill: currentColor; stroke: none; }
-.theme-toggle__icon--moon path { fill: currentColor; }
-.theme-toggle__icon--sun { color: #909090; }
-.theme-toggle__icon--moon { color: #909090; }
-.theme-toggle:not([aria-checked="true"]) .theme-toggle__icon--sun { color: #454545; }
-.theme-toggle[aria-checked="true"] .theme-toggle__icon--moon { color: #f2f2f2; }
 .text-button { border: 0; padding: 8px 0; background: transparent; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; }
 .auth-card > .text-button { margin-top: 12px; }
 .status { min-height: 20px; margin: 12px 0 0; color: var(--muted); font-size: 12px; }
