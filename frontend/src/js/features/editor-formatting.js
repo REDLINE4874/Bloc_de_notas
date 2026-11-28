@@ -15,6 +15,7 @@ const themeColorGrid = document.getElementById("themeColorGrid");
 const standardColorGrid = document.getElementById("standardColorGrid");
 const noteContextMenuButtons = Array.from(noteContextMenuItems.querySelectorAll("button"));
 let contextMenuRange = null;
+let contextMenuHasTextSelection = false;
 let contextMenuPointer = null;
 let selectionToolbarMode = false;
 let selectionPointerActive = false;
@@ -609,6 +610,7 @@ function focusNoteContextMenuButton(button) {
 function closeNoteContextMenu(range = null) {
   if (noteContextMenu.matches(":popover-open")) noteContextMenu.hidePopover();
   contextMenuRange = null;
+  contextMenuHasTextSelection = false;
   if (!range
     || !canEditCurrentNoteContent()
     || !noteContent.contains(range.startContainer)
@@ -736,10 +738,11 @@ function openSelectedTextContextMenu(event) {
 
   event.preventDefault();
   contextMenuRange = range.cloneRange();
+  contextMenuHasTextSelection = Boolean(selectedRange);
   savedEditorSelection = contextMenuRange.cloneRange();
   cutSelectedText.disabled = !selectedRange;
   copySelectedText.disabled = !selectedRange;
-  formatSelectedText.disabled = !selectedRange;
+  formatSelectedText.disabled = false;
 
   noteContextMenuAnchor.style.left = `${x}px`;
   noteContextMenuAnchor.style.top = `${y}px`;
@@ -794,7 +797,10 @@ cutSelectedText.addEventListener("click", cutContextText);
 copySelectedText.addEventListener("click", copyContextText);
 pasteIntoNote.addEventListener("click", pasteContextText);
 formatSelectedText.addEventListener("click", () => {
-  const range = contextMenuRange?.cloneRange();
+  const range = contextMenuHasTextSelection && contextMenuRange
+    ? contextMenuRange.cloneRange()
+    : document.createRange();
+  if (!contextMenuHasTextSelection) range.selectNodeContents(noteContent);
   closeNoteContextMenu(range);
   if (!range
     || !noteContent.contains(range.startContainer)
