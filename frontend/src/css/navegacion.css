@@ -163,7 +163,6 @@
 .note-tabbar-shell { position: relative; z-index: 6; flex: 0 0 auto; width: 100%;  border-radius: 0; padding: 0 clamp(16px, 3vw, 32px); background: var(--surface); box-shadow: 0 4px 9px rgb(25 34 48 / 8%), 0 10px 24px rgb(25 34 48 / 12%), 0 0 0 1px rgb(25 34 48 / 3%); }
 :root :is(.note-tabbar-shell).note-tabbar-shell { border-radius: 0; }
 :root:not([data-theme="dark"]) .note-tabbar-shell { background: linear-gradient(180deg, #3E3E45 0%, #63636E 100%); color: #F2F2F5; box-shadow: none; }
-:root[data-theme="dark"] .note-tabbar-shell { background: linear-gradient(180deg, #303030 0%, #414141 100%); box-shadow: none; }
 :root:not([data-theme="dark"]) .note-tabbar-shell .note-tabbar__label,
 :root:not([data-theme="dark"]) .note-tabbar-shell .note-tabbar__count,
 :root:not([data-theme="dark"]) .note-tabbar-shell .note-tab__close { color: #F2F2F5; }

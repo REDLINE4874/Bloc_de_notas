@@ -35,7 +35,6 @@
   --text-strong: var(--nav-tab-text);
   --muted: var(--nav-tab-text);
   --muted-strong: var(--nav-tab-text);
-  box-shadow: 0 3px 12px rgb(0 0 0 / 16%);
 }
 
 :root[data-theme="dark"] body.custom-background .note-tabbar-shell svg,
