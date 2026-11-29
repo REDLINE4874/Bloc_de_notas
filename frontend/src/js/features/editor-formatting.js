@@ -792,7 +792,8 @@ noteContent.addEventListener("keyup", () => {
   selectionToolbarDismissed = false;
   openSelectionFormatToolbar();
 });
-noteContent.addEventListener("contextmenu", openSelectedTextContextMenu);
+// Deja que el navegador abra su menú contextual en el editor: ahí aparecen
+// las sugerencias del corrector ortográfico del navegador.
 cutSelectedText.addEventListener("click", cutContextText);
 copySelectedText.addEventListener("click", copyContextText);
 pasteIntoNote.addEventListener("click", pasteContextText);
