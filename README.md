@@ -47,10 +47,10 @@ Abre `http://localhost:5501/`. No abras `index.html` con `file://`; la autentica
 - Windows 10/11.
 - Rust y Cargo instalados con el *Visual Studio C++ Build Tools* (incluye el enlazador de MSVC y el Windows SDK).
 - WebView2 Runtime, normalmente ya incluido en Windows 10/11.
-- Node.js y npm, que incluyen `npx`.
+- Tauri CLI 2. Instálalo una vez desde la raíz del proyecto:
 
 ```powershell
-npx tauri --version
+cargo install tauri-cli --version "^2.0"
 ```
 
 ### Ejecutar la aplicación en modo desarrollo
@@ -58,7 +58,8 @@ npx tauri --version
 Desde la raíz del repositorio:
 
 ```powershell
-npx tauri dev
+Set-Location src-tauri
+cargo tauri dev
 ```
 
 ### Crear los instaladores de producción
@@ -66,10 +67,15 @@ npx tauri dev
 Desde la raíz del repositorio:
 
 ```powershell
-npx tauri build
+Set-Location src-tauri
+cargo tauri build
 ```
 
-Los instaladores y bundles se generan dentro de `src-tauri/target/release/bundle/` (por ejemplo, en las carpetas `msi` o `nsis`, según los targets disponibles).
+Los instaladores y bundles se generan dentro de `src-tauri/target/release/bundle/` (por ejemplo, en las carpetas `msi` o `nsis`, según los targets disponibles). Para volver a la raíz en la misma terminal:
+
+```powershell
+Set-Location ..
+```
 
 La configuración de `src-tauri/tauri.conf.json` usa directamente `../frontend` como contenido web y empaqueta los iconos de `src-tauri/icons/`. Esos iconos deben actualizarse cuando cambie el logo de la aplicación.
 
