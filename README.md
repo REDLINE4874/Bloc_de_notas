@@ -77,7 +77,7 @@ Los instaladores y bundles se generan dentro de `src-tauri/target/release/bundle
 Set-Location ..
 ```
 
-La configuración de `src-tauri/tauri.conf.json` usa directamente `../frontend` como contenido web y empaqueta los iconos de `src-tauri/icons/`. Esos iconos deben actualizarse cuando cambie el logo de la aplicación.
+La configuración de `src-tauri/tauri.conf.json` usa directamente `../frontend` como contenido web y empaqueta los iconos de `src-tauri/icons/`. Al iniciar, Tauri también asigna explícitamente `src-tauri/icons/icon.png` a la ventana nativa y a la barra de tareas. Actualiza esos iconos cuando cambie el logo de la aplicación.
 
 ## Supabase
 
