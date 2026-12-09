@@ -7,10 +7,149 @@ function ensureCodeBlockContinuation(codeBlock) {
   return continuation;
 }
 
+const NOTE_LINK_PATTERN = /(?:https?:\/\/|www\.)[^\s<>"'`]+|(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z]{2,}(?::\d{1,5})?(?:[/?#][^\s<>"'`]*)?/giu;
+
+function getSafeNoteHref(value, allowImplicitHttps = false) {
+  let candidate = String(value || "").trim();
+  if (allowImplicitHttps && !/^https?:\/\//i.test(candidate)) candidate = `https://${candidate}`;
+  if (!/^https?:\/\//i.test(candidate)) return "";
+  try {
+    const url = new URL(candidate);
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return "";
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+
+function linkifyTextNode(textNode, caretOffset, includeTrailingUrl) {
+  const text = textNode.nodeValue;
+  const matches = Array.from(text.matchAll(NOTE_LINK_PATTERN));
+  if (!matches.length) return null;
+
+  const fragment = document.createDocumentFragment();
+  let cursor = 0;
+  let changed = false;
+  let caretPoint = null;
+  let caretAfterAnchor = null;
+  const appendText = (start, end) => {
+    if (end <= start) return;
+    const node = document.createTextNode(text.slice(start, end));
+    fragment.append(node);
+    if (caretOffset !== null && !caretPoint && caretOffset >= start && caretOffset <= end) {
+      caretPoint = { node, offset: caretOffset - start };
+    }
+  };
+
+  for (const match of matches) {
+    const start = match.index;
+    const previousCharacter = start > 0 ? text[start - 1] : "";
+    if (previousCharacter && /[\w@.-]/.test(previousCharacter)) continue;
+
+    const matchEnd = start + match[0].length;
+    let linkEnd = matchEnd;
+    while (linkEnd > start && /[.,!?;:]/.test(text[linkEnd - 1])) linkEnd -= 1;
+    while (linkEnd > start && text[linkEnd - 1] === ")" && !text.slice(start, linkEnd).includes("(")) {
+      linkEnd -= 1;
+    }
+    if (linkEnd <= start) continue;
+    if (!includeTrailingUrl
+      && caretOffset === text.length
+      && matchEnd === text.length
+      && linkEnd === matchEnd) continue;
+
+    const href = getSafeNoteHref(text.slice(start, linkEnd), true);
+    if (!href) continue;
+
+    appendText(cursor, start);
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    const linkText = document.createTextNode(text.slice(start, linkEnd));
+    anchor.append(linkText);
+    fragment.append(anchor);
+    if (caretOffset !== null && caretOffset === linkEnd) {
+      caretAfterAnchor = anchor;
+    } else if (caretOffset !== null && !caretPoint && caretOffset >= start && caretOffset < linkEnd) {
+      caretPoint = { node: linkText, offset: caretOffset - start };
+    }
+    cursor = linkEnd;
+    changed = true;
+  }
+
+  if (!changed) return null;
+  appendText(cursor, text.length);
+  textNode.replaceWith(fragment);
+  return { caretPoint, caretAfterAnchor };
+}
+
+function linkifyNoteContent({ includeTrailingUrl = false } = {}) {
+  const selection = window.getSelection();
+  const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+  const selectionWithinEditor = Boolean(
+    range
+    && noteContent.contains(range.startContainer)
+    && noteContent.contains(range.endContainer),
+  );
+  if (selectionWithinEditor && !range.collapsed) return false;
+
+  let caretNode = null;
+  let caretOffset = null;
+  if (document.activeElement === noteContent) {
+    if (!range?.collapsed
+      || !noteContent.contains(range.startContainer)
+      || range.startContainer.nodeType !== Node.TEXT_NODE) return false;
+    caretNode = range.startContainer;
+    caretOffset = range.startOffset;
+  }
+
+  const walker = document.createTreeWalker(noteContent, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      return node.parentElement?.closest("a, pre, code")
+        ? NodeFilter.FILTER_REJECT
+        : NodeFilter.FILTER_ACCEPT;
+    },
+  });
+  const textNodes = [];
+  while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+  let caretPoint = null;
+  let caretAfterAnchor = null;
+  let changed = false;
+  textNodes.forEach((textNode) => {
+    const result = linkifyTextNode(
+      textNode,
+      textNode === caretNode ? caretOffset : null,
+      includeTrailingUrl,
+    );
+    if (!result) return;
+    changed = true;
+    if (textNode === caretNode) {
+      caretPoint = result.caretPoint;
+      caretAfterAnchor = result.caretAfterAnchor;
+    }
+  });
+
+  if ((caretPoint || caretAfterAnchor) && selection) {
+    const caretRange = document.createRange();
+    if (caretAfterAnchor?.isConnected) caretRange.setStartAfter(caretAfterAnchor);
+    else caretRange.setStart(caretPoint.node, caretPoint.offset);
+    caretRange.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(caretRange);
+  }
+  return changed;
+}
+
+noteContent.addEventListener("input", (event) => {
+  linkifyNoteContent({ includeTrailingUrl: !event.isTrusted });
+});
+
 function sanitizeNoteContent(html) {
   const root = document.createElement("div");
   root.innerHTML = String(html ?? "");
-  const allowedTags = new Set(["B", "STRONG", "I", "EM", "U", "BR", "SPAN", "DIV", "P", "PRE", "CODE"]);
+  const allowedTags = new Set(["A", "B", "STRONG", "I", "EM", "U", "BR", "SPAN", "DIV", "P", "PRE", "CODE"]);
   const dangerousTags = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "SVG", "MATH", "TEMPLATE"]);
   const normalizeFont = (value) => String(value || "").replace(/["']/g, "").trim().toLowerCase();
 
@@ -31,6 +170,11 @@ function sanitizeNoteContent(html) {
         return;
       }
 
+      const safeHref = node.tagName === "A" ? getSafeNoteHref(node.getAttribute("href")) : "";
+      if (node.tagName === "A" && !safeHref) {
+        node.replaceWith(...Array.from(node.childNodes));
+        return;
+      }
       const fontFamily = node.tagName === "SPAN" ? node.style.fontFamily : "";
       const fontSize = node.tagName === "SPAN" ? node.style.fontSize : "";
       const textColor = node.tagName === "SPAN" ? node.style.color : "";
@@ -41,6 +185,11 @@ function sanitizeNoteContent(html) {
         ? (storedLanguage === "plaintext" ? "auto" : storedLanguage)
         : "";
       Array.from(node.attributes).forEach((attribute) => node.removeAttribute(attribute.name));
+      if (node.tagName === "A") {
+        node.href = safeHref;
+        node.target = "_blank";
+        node.rel = "noopener noreferrer";
+      }
       if (isPlainText) node.dataset.language = "plain";
       if (codeLanguage) node.dataset.language = codeLanguage;
       if (node.tagName === "CODE" && codeLanguage) node.spellcheck = false;
@@ -79,7 +228,10 @@ function setNoteContent(content) {
   const currentContent = isRichContent
     ? `${NOTE_CONTENT_PREFIX}${sanitizeNoteContent(noteContent.innerHTML)}`
     : noteContent.textContent;
-  if (currentContent === storedContent) return;
+  if (currentContent === storedContent) {
+    linkifyNoteContent({ includeTrailingUrl: true });
+    return;
+  }
 
   savedEditorSelection = null;
   if (isRichContent) {
@@ -87,6 +239,7 @@ function setNoteContent(content) {
   } else {
     noteContent.textContent = storedContent;
   }
+  linkifyNoteContent({ includeTrailingUrl: true });
 }
 
 function getPlainTextFromRichContent(root, trimTrailingNewline = true) {

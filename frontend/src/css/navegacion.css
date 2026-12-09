@@ -25,13 +25,17 @@
 .icon-button { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 12px; background: transparent; color: var(--text-soft); cursor: pointer; }
 .icon-button:hover { background: var(--hover); }
 .icon-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
-.material-symbols-outlined { display: inline-block; font-family: "Material Symbols Outlined"; font-size: 24px; font-style: normal; font-weight: 400; font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }
+.material-symbols-outlined { display: inline-block; font-family: "Material Symbols Outlined"; font-size-adjust: none; font-size: 24px; font-style: normal; font-weight: 400; font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }
 .icon-button--small { width: 32px; height: 32px; }
 .account-menu .icon-button--small svg.material-icon { width: 22px; height: 22px; }
 .section-icon-button,.action-icon-button,.sign-out-button,.tab-create,.tab-history { position: relative; }
-.section-icon-button { width: 38px; height: 38px; border-radius: 11px; }
+.section-icon-button { display: flex; width: auto; min-width: 0; height: 34px; align-items: center; justify-content: flex-start; gap: 7px; border-radius: 10px; padding: 0 9px; }
 .section-icon-button svg,.action-icon-button svg { width: 28px; height: 28px; stroke-width: 1.9; }
-.section-icon-button .material-symbols-outlined,.action-icon-button .material-symbols-outlined { font-size: 28px; }
+.section-icon-button svg { width: 20px; height: 20px; }
+.section-icon-button .material-symbols-outlined { font-size: 20px; }
+.action-icon-button .material-symbols-outlined { font-size: 28px; }
+.section-icon-button .app-icon { width: 20px; height: 20px; }
+.section-nav-label { color: inherit; font-size: 13px; font-weight: 550; line-height: 1; white-space: nowrap; }
 .tab-scroll .material-symbols-outlined { font-size: 19px; }
 .icon-button svg.material-icon { fill: currentColor; stroke: none; }
 .section-icon-button[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
@@ -66,7 +70,7 @@
   opacity: 1;
   transform: translate(-50%, 0);
 }
-.sign-out-button .floating-label { left: auto; right: 0; transform: translateY(-3px); }
+.sign-out-button .floating-label { left: auto; right: 16px; transform: translateY(-3px); }
 .sign-out-button:hover .floating-label,.sign-out-button:focus-visible .floating-label { transform: translateY(0); }
 .action-icon-button { width: 38px; height: 38px; background: transparent; }
 .action-icon-button:hover { background: var(--hover); }

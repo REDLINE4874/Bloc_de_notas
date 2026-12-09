@@ -773,6 +773,13 @@ noteContent.addEventListener("pointerdown", () => {
   if (selectionToolbarMode) dismissSelectionFormatToolbar();
   else selectionToolbarDismissed = false;
 });
+noteContent.addEventListener("keydown", (event) => {
+  if (!event.shiftKey
+    || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key)) return;
+  selectionToolbarDismissed = true;
+  window.clearTimeout(selectionToolbarSelectionTimeout);
+  selectionToolbarSelectionTimeout = null;
+});
 document.addEventListener("pointerup", () => {
   selectionPointerActive = false;
 }, true);
@@ -787,10 +794,6 @@ noteContent.addEventListener("pointerup", (event) => {
     selectionToolbarDismissed = false;
     openSelectionFormatToolbar();
   }
-});
-noteContent.addEventListener("keyup", () => {
-  selectionToolbarDismissed = false;
-  openSelectionFormatToolbar();
 });
 // Deja que el navegador abra su menú contextual en el editor: ahí aparecen
 // las sugerencias del corrector ortográfico del navegador.

@@ -1,6 +1,8 @@
 :root {
   color-scheme: light;
-  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-body);
+  font-size-adjust: from-font;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --page: #F2F2F5;

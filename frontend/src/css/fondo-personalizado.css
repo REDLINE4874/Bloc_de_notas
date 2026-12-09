@@ -91,7 +91,7 @@ body.custom-background .format-dialog:not(.is-selection-toolbar) .format-toolbar
 body.custom-background .format-dialog:not(.is-selection-toolbar) .format-toolbar .share-select__trigger {
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: var(--surface);
+  background: var(--input-surface);
   color: var(--text);
 }
 

@@ -1,9 +1,10 @@
-const CACHE_NAME = "notas-standalone-shell-v50";
+const CACHE_NAME = "notas-standalone-shell-v59";
 const CACHE_PREFIX = "notas-standalone-shell-";
 const APP_SHELL = new URL("./", self.location.href).toString();
 const SHELL_FILES = [
   APP_SHELL,
   new URL("./src/css/estilos.css", self.location.href).toString(),
+  new URL("./src/css/material-theme.css", self.location.href).toString(),
   new URL("./src/css/fundamentos.css", self.location.href).toString(),
   new URL("./src/css/fondo-personalizado.css", self.location.href).toString(),
   new URL("./src/css/autenticacion.css", self.location.href).toString(),

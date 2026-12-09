@@ -114,7 +114,7 @@ var CODE_LANGUAGE_IDS = CODE_LANGUAGE_OPTIONS
   .map(({ value }) => value);
 var DEVELOPER_LANGUAGE_OPTIONS = CODE_LANGUAGE_OPTIONS.filter(({ value }) => value !== "auto");
 var NOTE_FONT_FAMILIES = [
-  "Inter, 'Segoe UI', system-ui, sans-serif",
+  "'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
   "Arial, sans-serif",
   "Aptos, sans-serif",
   "Calibri, sans-serif",

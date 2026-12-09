@@ -1,29 +1,3 @@
-@media (max-width: 445px) {
-  :root {
-    --shadow: 0 1px 3px rgb(65 85 120 / 4%), 0 7px 16px rgb(65 85 120 / 6%), 0 16px 30px rgb(65 85 120 / 8%);
-    --shadow-hover: 0 3px 6px rgb(65 85 120 / 6%), 0 10px 20px rgb(65 85 120 / 8%), 0 22px 32px rgb(65 85 120 / 12%);
-  }
-  :root[data-theme="dark"] {
-    --shadow: 0 1px 3px rgb(30 30 30 / 20%), 0 7px 16px rgb(30 30 30 / 28%), 0 16px 30px rgb(30 30 30 / 36%);
-    --shadow-hover: 0 3px 6px rgb(30 30 30 / 24%), 0 10px 20px rgb(30 30 30 / 34%), 0 22px 32px rgb(30 30 30 / 44%);
-  }
-  .app-header { margin-inline: 0; padding-inline: 18px; }
-  .app-header__top { flex-wrap: wrap; gap: 8px; }
-  .app-header__user-tools { margin-left: auto; }
-  .brand { gap: 7px; font-size: 16px; }
-  .brand__icon { width: 29px; height: 29px; border-radius: 9px; font-size: 15px; }
-  .sign-out-button .floating-label { right: 6px; }
-  .note-actions .floating-label { left: auto; right: 0; transform: translateY(-3px); }
-  .note-actions .action-icon-button:hover .floating-label,
-  .note-actions .action-icon-button:focus-visible .floating-label { transform: translateY(0); }
-  .note-tabbar { gap: 8px; }
-  .note-tabbar__label { display: none; }
-  .note-tab-item { flex-basis: 122px; }
-  .note-actions { gap: 3px; }
-  .note-actions .button { min-height: 34px; padding-inline: 9px; font-size: 12px; }
-  .note-title { margin-top: 10px; }
-}
-
 @media (max-width: 1000px) {
   .auth-card { padding: 26px 22px; }
   .app-header { margin-inline: 0; padding: 10px 16px; }
@@ -60,6 +34,40 @@
   .format-color-picker__trigger { min-height: 44px; }
   .note-find { top: 8px; right: 12px; width: calc(100vw - 24px); }
   .note-find__count { min-width: 72px; font-size: 12px; }
+}
+
+@media (max-width: 445px) {
+  :root {
+    --shadow: 0 1px 3px rgb(65 85 120 / 4%), 0 7px 16px rgb(65 85 120 / 6%), 0 16px 30px rgb(65 85 120 / 8%);
+    --shadow-hover: 0 3px 6px rgb(65 85 120 / 6%), 0 10px 20px rgb(65 85 120 / 8%), 0 22px 32px rgb(65 85 120 / 12%);
+  }
+  :root[data-theme="dark"] {
+    --shadow: 0 1px 3px rgb(30 30 30 / 20%), 0 7px 16px rgb(30 30 30 / 28%), 0 16px 30px rgb(30 30 30 / 36%);
+    --shadow-hover: 0 3px 6px rgb(30 30 30 / 24%), 0 10px 20px rgb(30 30 30 / 34%), 0 22px 32px rgb(30 30 30 / 44%);
+  }
+  .app-header { margin-inline: 0; padding-inline: 18px; }
+  .app-header__top { flex-wrap: wrap; gap: 8px; }
+  .app-header__user-tools { margin-left: auto; }
+  .brand { gap: 7px; font-size: 16px; }
+  .brand__icon { width: 29px; height: 29px; border-radius: 9px; font-size: 15px; }
+  .sign-out-button .floating-label { right: 16px; }
+  .tab-create .floating-label { left: 0; transform: translateY(-3px); }
+  .tab-create:hover .floating-label,
+  .tab-create:focus-visible .floating-label { transform: translateY(0); }
+  .note-actions .floating-label { left: auto; right: 0; transform: translateY(-3px); }
+  .note-actions .action-icon-button:hover .floating-label,
+  .note-actions .action-icon-button:focus-visible .floating-label { transform: translateY(0); }
+  .note-tabbar { gap: 8px; }
+  .note-tabbar__label { display: none; }
+  .note-tab-item { flex-basis: 122px; }
+  .note-actions { gap: 3px; }
+  .note-actions .button { min-height: 34px; padding-inline: 9px; font-size: 12px; }
+  .note-title { margin-top: 10px; }
+}
+
+@media (max-width: 576px) {
+  .app-header__controls .section-icon-button { width: 34px; justify-content: center; gap: 0; padding-inline: 0; }
+  .app-header__controls .section-nav-label { display: none; }
 }
 
 @media (hover: none) {
