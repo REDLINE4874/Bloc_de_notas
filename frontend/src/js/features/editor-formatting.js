@@ -305,6 +305,16 @@ function saveEditorSelection() {
   if (selectionToolbarMode) positionSelectionFormatToolbar();
 }
 
+function updateNoteSelectionCount(range) {
+  const count = !noteEditor.hidden && range && !range.collapsed
+    ? getPlainTextFromEditorRange(range).length
+    : 0;
+  noteSelectionCount.hidden = count === 0;
+  noteSelectionCount.textContent = count === 1
+    ? "1 carácter seleccionado"
+    : `${count} caracteres seleccionados`;
+}
+
 function updateCodeCaretStyle(range) {
   const startNode = range?.startContainer;
   const startElement = startNode instanceof Element ? startNode : startNode?.parentElement;
@@ -1014,6 +1024,7 @@ fontSizeDialog.addEventListener("cancel", (event) => {
 });
 document.addEventListener("selectionchange", () => {
   const range = getEditorSelectionRange();
+  updateNoteSelectionCount(range);
   updateCodeCaretStyle(range);
   if (range && !selectionToolbarDismissed) savedEditorSelection = range.cloneRange();
   else if (!range && selectionToolbarDismissed) savedEditorSelection = null;

@@ -28,7 +28,7 @@
 :root[data-theme="dark"] :is(.note-editor).note-editor { box-shadow: inset 0 7px 9px -9px rgb(0 0 0 / 55%); }
 .note-editor__toolbar { justify-content: space-between; align-items: center; gap: 16px; }
 .note-editor__meta { display: grid; min-width: 0; flex: 1; grid-template-columns: max-content minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: baseline; }
-.note-date { color: var(--danger); font-size: 12px; }
+.note-date { color: var(--text-strong); font-size: 13px; font-weight: 650; }
 .note-actions { position: relative; align-self: center; gap: 7px; }
 .note-title,.note-content { display: block; width: 100%; border: 0; outline: 0; background: transparent; color: var(--text); }
 .note-title { grid-row: 2; grid-column: 1 / -1; margin: 5px 0 0; padding: 0; font-size: clamp(1.5625rem, 1.25rem + 1vw, 2.125rem); font-weight: 650; letter-spacing: -.035em; }
@@ -38,8 +38,6 @@
   --code-control-surface: #2D3039;
   --code-text: #D5CED9;
   --code-text-soft: #D5CED9;
-  --code-selection: #746F77;
-  --code-selection-text: #D5CED9;
   --code-muted: #8A8896;
   --code-muted-strong: #676E95;
   --code-line: rgb(213 206 217 / 16%);
@@ -63,7 +61,7 @@
   font-size: 16px;
   line-height: 1.6;
 }
-.note-content-highlights { position: absolute; z-index: 0; inset: 0; overflow: visible; color: var(--text); white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; pointer-events: none; }
+.note-content-highlights { position: absolute; z-index: 0; inset: 0; overflow: visible; color: var(--text); font-family: Consolas, "Cascadia Mono", "SFMono-Regular", monospace; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; pointer-events: none; }
 .note-content-highlights[hidden] { display: none; }
 .developer-toolbar { display: flex; min-height: 34px; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 12px; }
 .developer-toolbar[hidden] { display: none; }
@@ -72,13 +70,13 @@
 .developer-toolbar .share-select__trigger > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .developer-toolbar .share-select__trigger:disabled { opacity: .6; cursor: not-allowed; }
 .note-content-wrap.is-developer-mode { border-radius: 0; background: transparent; }
-.note-content.is-developer-mode,.note-content-highlights.is-developer-mode { padding: 0; font-family: "Fira Code", "Cascadia Code", "SFMono-Regular", Consolas, monospace; font-size: 14px; font-weight: 500; line-height: 1.65; }
+.note-content.is-developer-mode,.note-content-highlights.is-developer-mode { padding: 0; font-family: Consolas, "Cascadia Mono", "SFMono-Regular", monospace; font-size: 14px; font-weight: 500; line-height: 1.65; }
 .note-content.is-developer-mode,.note-content-highlights.is-developer-mode { color: var(--text); }
 .note-content.is-developer-mode:empty::before { color: var(--placeholder); }
 .note-content-highlights.is-developer-mode { white-space: pre-wrap; overflow-wrap: break-word; }
 .note-content-highlights.is-developer-mode .developer-code-source { min-height: 100%; }
 .note-content.is-developer-mode.is-syntax-highlighted { caret-color: var(--code-text); }
-.note-content.is-developer-mode::selection,.note-content.is-developer-mode *::selection { background: var(--code-selection); color: var(--code-selection-text); -webkit-text-fill-color: var(--code-selection-text); }
+.note-content::selection,.note-content *::selection { background: var(--selected); color: var(--selected-text); -webkit-text-fill-color: var(--selected-text); }
 :where(.note-content,.note-content-highlights) > span:has(> div) { display: contents; }
 .note-content-highlights mark { border-radius: 2px; background: var(--search-highlight); color: inherit; text-decoration: underline; text-decoration-color: var(--search-decoration); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .note-content-highlights mark.is-current { background: var(--search-highlight-current); text-decoration-thickness: 2px; }
@@ -98,9 +96,9 @@
 .note-content-highlights .hljs-tag,.note-content-highlights .hljs-name { color: #F92672; }
 .note-content-highlights .hljs-attribute,.note-content-highlights .hljs-section { color: #F39C12; }
 .note-content-highlights .hljs-template-variable,.note-content-highlights .hljs-subst { color: #00E8C6; }
-.note-content code,.note-content-highlights code { font-family: "Fira Code", "Cascadia Code", "SFMono-Regular", Consolas, monospace; font-variant-ligatures: contextual common-ligatures; }
+.note-content code,.note-content-highlights code { font-family: Consolas, "Cascadia Mono", "SFMono-Regular", monospace; font-variant-ligatures: contextual common-ligatures; }
 .note-content-highlights code u { text-decoration-line: underline; text-decoration-color: var(--code-accent); text-decoration-thickness: 2px; text-underline-offset: 2px; }
-.note-content pre[data-language] ::selection { background: var(--code-selection); color: var(--code-selection-text); -webkit-text-fill-color: var(--code-selection-text); text-decoration-color: var(--code-selection-text); }
+.note-content pre[data-language] ::selection { background: var(--selected); color: var(--selected-text); -webkit-text-fill-color: var(--selected-text); text-decoration-color: var(--selected-text); }
 .note-content pre[data-language],.note-content-highlights pre[data-language] { position: relative; inline-size: 100%; min-inline-size: min(100%, 280px); max-inline-size: 100%; margin: 12px 0; border: 0; border-radius: 0; background: transparent; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .note-content:not(.is-syntax-highlighted) pre[data-language],.note-content-highlights pre[data-language] { color-scheme: dark; }
 .note-content pre[data-language] > code,.note-content-highlights pre[data-language] > code { display: block; min-block-size: calc(1.6em + 48px + 10px); margin: 0; border: 0; padding: 48px 0 10px; background: transparent; color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.65; white-space: inherit; overflow-wrap: inherit; }
@@ -143,8 +141,10 @@
 @media (prefers-reduced-motion: reduce) {
   .code-block-copy-status { transition: none; }
 }
-.note-content a { color: var(--accent); text-decoration: underline; text-underline-offset: .15em; overflow-wrap: anywhere; }
-.note-content { position: relative; z-index: 1; display: block; width: 100%; min-height: 0; flex: 1; overflow: auto; margin: 0; border: 0; padding: 0 10px 0 0; background: transparent; font: inherit; line-height: inherit; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
+.note-content a { color: var(--accent); text-decoration: underline; text-underline-offset: .15em; overflow-wrap: anywhere; cursor: pointer; }
+.note-content { position: relative; z-index: 1; display: block; width: 100%; min-height: 0; flex: 1; overflow: auto; margin: 0; border: 0; padding: 0 10px 0 0; background: transparent; font: inherit; font-family: Consolas, "Cascadia Mono", "SFMono-Regular", monospace; line-height: inherit; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
+.note-selection-count { position: absolute; z-index: 3; right: 12px; bottom: 10px; border-radius: 6px; padding: 4px 8px; background: var(--surface-soft); color: var(--text-soft); font-size: 12px; line-height: 1.4; pointer-events: none; }
+.note-selection-count[hidden] { display: none; }
 .note-context-menu-anchor { position: fixed; inline-size: 0; block-size: 0; }
 .note-context-menu { position: fixed; inset: auto; min-width: 144px; max-width: calc(100vw - 16px); margin: 0; border: 0; padding: 5px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 .note-context-menu[data-anchor-positioned] { position-area: block-end span-inline-end; position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline; }

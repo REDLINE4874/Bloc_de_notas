@@ -104,7 +104,6 @@ body.custom-background .format-dialog:not(.is-selection-toolbar) .format-toolbar
   color: var(--custom-control-text);
 }
 
-body.custom-background .note-date,
 body.custom-background .button--danger,
 body.custom-background .action-icon-button--danger,
 body.custom-background .status.is-error {

@@ -40,6 +40,7 @@ var noteContent = document.getElementById("noteContent");
 var lastEditorInput = noteContent;
 var savedTitleSelection = null;
 var noteContentWrap = document.getElementById("noteContentWrap");
+var noteSelectionCount = document.getElementById("noteSelectionCount");
 var noteContentHighlights = document.getElementById("noteContentHighlights");
 var codeBlockActions = document.getElementById("codeBlockActions");
 var noteFindPanel = document.getElementById("noteFindPanel");

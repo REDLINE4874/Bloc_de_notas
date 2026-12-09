@@ -146,6 +146,16 @@ noteContent.addEventListener("input", (event) => {
   linkifyNoteContent({ includeTrailingUrl: !event.isTrusted });
 });
 
+noteContent.addEventListener("click", (event) => {
+  const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+  if (!link || !noteContent.contains(link)) return;
+
+  const href = getSafeNoteHref(link.getAttribute("href"));
+  if (!href) return;
+  event.preventDefault();
+  window.open(href, "_blank", "noopener,noreferrer");
+});
+
 function sanitizeNoteContent(html) {
   const root = document.createElement("div");
   root.innerHTML = String(html ?? "");
