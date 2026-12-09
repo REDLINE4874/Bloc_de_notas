@@ -146,13 +146,30 @@ noteContent.addEventListener("input", (event) => {
   linkifyNoteContent({ includeTrailingUrl: !event.isTrusted });
 });
 
-noteContent.addEventListener("click", (event) => {
+noteContent.addEventListener("click", async (event) => {
   const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
   if (!link || !noteContent.contains(link)) return;
 
   const href = getSafeNoteHref(link.getAttribute("href"));
   if (!href) return;
   event.preventDefault();
+
+  const tauriApi = window.__TAURI__;
+  if (tauriApi) {
+    const openUrl = tauriApi.opener?.openUrl;
+    if (typeof openUrl !== "function") {
+      setGlobalStatus("No está disponible la apertura externa en esta versión de la app.", true);
+      return;
+    }
+    try {
+      await openUrl(href);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setGlobalStatus(`No se pudo abrir el enlace: ${message}`, true);
+    }
+    return;
+  }
+
   window.open(href, "_blank", "noopener,noreferrer");
 });
 
