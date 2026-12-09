@@ -19,7 +19,7 @@
 :root:not([data-theme="dark"]) .note-tabbar-shell .floating-label { background: #F2F2F5; color: #232327; }
 :root:not([data-theme="dark"]) .app-header .account-avatar { background: #C9C9D2; color: #232327; }
 .app-header__top,.app-header__controls,.app-header__user-tools,.account-menu,.note-tabbar,.note-tabbar__label,.note-tabbar__content,.note-editor__toolbar,.note-actions { display: flex; align-items: center; }
-.app-header__top { min-height: 40px; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.app-header__top { container-name: app-header; container-type: inline-size; min-height: 40px; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .app-header__controls { min-width: max-content; flex: 1; flex-wrap: nowrap; justify-content: flex-start; gap: 9px; }
 .app-header__user-tools { flex: 0 0 auto; gap: 9px; }
 .icon-button { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 12px; background: transparent; color: var(--text-soft); cursor: pointer; }
