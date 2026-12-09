@@ -1,0 +1,55 @@
+name: Publicar release de Tauri
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  publish-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validar versión del tag
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v(?<version>\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$') {
+            throw "El tag debe tener formato vX.Y.Z, por ejemplo v0.1.0."
+          }
+
+          $tagVersion = $Matches['version']
+          $appVersion = (Get-Content "src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json).version
+          if ($appVersion -ne $tagVersion) {
+            throw "El tag $tag no coincide con la versión $appVersion de src-tauri/tauri.conf.json."
+          }
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cachear compilación de Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+
+      - name: Instalar Tauri CLI
+        run: cargo install tauri-cli --version "^2.0" --locked
+
+      - name: Compilar y publicar instaladores
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: src-tauri
+          tauriScript: cargo tauri
+          tagName: ${{ github.ref_name }}
+          releaseName: "Notas ${{ github.ref_name }}"
+          releaseBody: "Instaladores de Notas para Windows."
+          generateReleaseNotes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          uploadUpdaterJson: false

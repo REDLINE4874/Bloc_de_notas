@@ -90,3 +90,16 @@ Los scripts de `supabase/` documentan el esquema compartido: `notes.sql` configu
 Publica el contenido de `frontend/` como raíz del sitio. El manifiesto y el service worker mantienen la instalación PWA y su caché separadas de Manual. Notas se mantiene en este repositorio independiente y no requiere una copia dentro del repositorio de Manual.
 
 Los estilos se importan desde `src/css/estilos.css`. Los scripts JavaScript se cargan como scripts clásicos en el orden declarado en `index.html`, ya que comparten el estado central de la aplicación.
+
+## Publicar una versión para Windows
+
+El workflow `.github/workflows/release-tauri.yml` compila los instaladores de Tauri y los adjunta a una GitHub Release al subir un tag `vX.Y.Z`. El tag debe coincidir con `version` en `src-tauri/tauri.conf.json` (actualmente `0.1.0`).
+
+Después de actualizar esa versión y subir los cambios, crea y publica el tag desde PowerShell:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+La acción crea la Release con los instaladores de Windows configurados en Tauri y genera las notas de publicación. Usa el `GITHUB_TOKEN` integrado de Actions con permiso de escritura sobre Releases; no requiere agregar secretos.
