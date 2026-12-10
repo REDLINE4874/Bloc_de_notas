@@ -61,7 +61,7 @@
   font-size: 16px;
   line-height: 1.6;
 }
-.note-content-highlights { position: absolute; z-index: 0; inset: 0; overflow: visible; color: var(--text); font-family: Consolas, "Cascadia Mono", "SFMono-Regular", monospace; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; pointer-events: none; }
+.note-content-highlights { position: absolute; z-index: 0; inset: 0; overflow: visible; color: var(--text); font-family: "Harmonia Sans", "Segoe UI", system-ui, sans-serif; font-size-adjust: from-font; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; pointer-events: none; }
 .note-content-highlights[hidden] { display: none; }
 .developer-toolbar { display: flex; min-height: 34px; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 12px; }
 .developer-toolbar[hidden] { display: none; }
@@ -142,7 +142,7 @@
   .code-block-copy-status { transition: none; }
 }
 .note-content a { color: var(--accent); text-decoration: underline; text-underline-offset: .15em; overflow-wrap: anywhere; cursor: pointer; }
-.note-content { position: relative; z-index: 1; display: block; width: 100%; min-height: 0; flex: 1; overflow: auto; margin: 0; border: 0; padding: 0 10px 0 0; background: transparent; font: inherit; font-family: Consolas, "Cascadia Mono", "SFMono-Regular", monospace; line-height: inherit; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
+.note-content { position: relative; z-index: 1; display: block; width: 100%; min-height: 0; flex: 1; overflow: auto; margin: 0; border: 0; padding: 0 10px 0 0; background: transparent; font: inherit; font-family: "Harmonia Sans", "Segoe UI", system-ui, sans-serif; font-size-adjust: from-font; line-height: inherit; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; }
 .note-selection-count { position: absolute; z-index: 3; right: 12px; bottom: 10px; border-radius: 6px; padding: 4px 8px; background: var(--surface-soft); color: var(--text-soft); font-size: 12px; line-height: 1.4; pointer-events: none; }
 .note-selection-count[hidden] { display: none; }
 .note-context-menu-anchor { position: fixed; inline-size: 0; block-size: 0; }
