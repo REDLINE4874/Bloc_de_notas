@@ -46,11 +46,12 @@ function renderLibrarySection() {
   const searching = activeSection === "search";
   const showingShared = activeSection === "shared";
   const query = noteSearchInput.value.trim();
+  const sectionNotes = showingShared ? sharedNotes : ownedNotes;
   const visibleNotes = searching
     ? (query ? loadedNotes.filter((note) => noteMatchesSearch(note, query)) : [])
-    : showingShared
-      ? sharedNotes
-      : ownedNotes;
+    : query
+      ? sectionNotes.filter((note) => noteMatchesSearch(note, query))
+      : sectionNotes;
 
   updateSharedNotesCount();
   libraryTitle.textContent = searching
@@ -61,12 +62,14 @@ function renderLibrarySection() {
     : showingShared
       ? "Notas que compartiste y notas que otros usuarios compartieron contigo."
       : "Tus notas guardadas. Selecciona una para abrirla en el lienzo.";
-  librarySearch.hidden = !searching;
+  librarySearch.hidden = false;
   libraryEmpty.textContent = searching
     ? (query ? `No se encontraron notas que coincidan con "${query}".` : "")
-    : showingShared
-      ? "Todavía no tienes notas compartidas."
-      : "No tienes notas guardadas todavía.";
+    : query
+      ? `No se encontraron notas que coincidan con "${query}".`
+      : showingShared
+        ? "Todavía no tienes notas compartidas."
+        : "No tienes notas guardadas todavía.";
   libraryEmpty.hidden = visibleNotes.length > 0 || (searching && !query);
 
   libraryNotesList.innerHTML = visibleNotes.map((note) => {
@@ -80,14 +83,16 @@ function renderLibrarySection() {
       meta = owned
         ? (outgoingShareIds.has(note.id) ? "Compartida por ti" : "Tu nota")
         : `Compartida por ${shareOwners.get(note.id) || "otro usuario"}`;
-      const content = getNoteContentText(note.content).trim().replace(/\s+/g, " ");
-      preview = content.length > 120 ? `${content.slice(0, 120)}…` : content;
     } else if (showingShared && owned) {
       const recipientCount = ownerShares.get(note.id)?.length || 0;
       meta = `Compartida por ti con ${recipientCount} ${recipientCount === 1 ? "usuario" : "usuarios"}`;
     } else if (!owned) {
       meta = `Compartida por ${shareOwners.get(note.id) || "otro usuario"}`;
       if (showingShared) removeAction = "Dejar de ver";
+    }
+    if (query) {
+      const content = getNoteContentText(note.content).trim().replace(/\s+/g, " ");
+      preview = content.length > 120 ? `${content.slice(0, 120)}…` : content;
     }
 
     return `
@@ -96,7 +101,7 @@ function renderLibrarySection() {
           <span class="notes-library-item__title">${escapeHtml(title)}</span>
           ${isNewSharedNote ? '<span class="notes-library-item__new">Nueva</span>' : ""}
           <span class="notes-library-item__meta">${escapeHtml(meta)}</span>
-          ${searching && preview ? `<span class="notes-library-item__preview">${escapeHtml(preview)}</span>` : ""}
+          ${query && preview ? `<span class="notes-library-item__preview">${escapeHtml(preview)}</span>` : ""}
         </button>
         ${removeAction ? `<button class="notes-library-item__delete" type="button" data-note-action-id="${escapeHtml(note.id)}" aria-label="${removeAction} ${escapeHtml(title)}" title="${removeAction}">×</button>` : ""}
       </div>

@@ -249,10 +249,10 @@
           <h1 id="libraryTitle" tabindex="-1">Mis notas</h1>
           <p id="libraryDescription">Tus notas guardadas.</p>
         </header>
-        <div class="library-search" id="librarySearch" hidden>
+        <search class="library-search" id="librarySearch" aria-label="Buscar notas" hidden>
           <label for="noteSearchInput">Buscar en títulos y contenido</label>
-          <input id="noteSearchInput" type="search" placeholder="Escribe una palabra o frase" autocomplete="off" />
-        </div>
+          <input id="noteSearchInput" name="q" type="search" placeholder="Escribe una palabra o frase" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-controls="libraryNotesList" />
+        </search>
         <div class="notes-library-list" id="libraryNotesList"></div>
         <p class="notes-library-empty" id="libraryEmpty" role="status" hidden></p>
       </section>
