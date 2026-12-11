@@ -122,6 +122,7 @@ function updateSectionVisibility() {
     if (activeSection === section) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
+  updateNoteFormatSettings();
   if (!isEditor) renderLibrarySection();
 }
 

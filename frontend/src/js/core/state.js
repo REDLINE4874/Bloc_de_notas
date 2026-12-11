@@ -122,6 +122,16 @@ var NOTE_FONT_FAMILIES = [
   "Georgia, serif",
   "Verdana, sans-serif",
   "'Courier New', monospace",
+  "'Times New Roman', Times, serif",
+  "Tahoma, Geneva, sans-serif",
+  "'Trebuchet MS', sans-serif",
+  "Cambria, Georgia, serif",
+  "Garamond, 'Times New Roman', serif",
+  "'Palatino Linotype', 'Book Antiqua', Palatino, serif",
+  "Consolas, 'Courier New', monospace",
+  "'Lucida Console', Monaco, monospace",
+  "Helvetica, Arial, sans-serif",
+  "Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif",
 ];
 var NOTE_MAX_LENGTH = 20000;
 var shortDateTimeFormatter = new Intl.DateTimeFormat("es-MX", {

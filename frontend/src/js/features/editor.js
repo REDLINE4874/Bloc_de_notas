@@ -98,6 +98,7 @@ function applyNoteHistorySnapshot(snapshot) {
   applyingNoteHistory = true;
   noteTitle.value = snapshot.title;
   noteContent.innerHTML = sanitizeNoteContent(snapshot.content);
+  updateNoteFormatSettings();
   saveEditorSelection();
   applyingNoteHistory = false;
   noteTitle.dispatchEvent(new Event("input", { bubbles: true }));
@@ -151,6 +152,7 @@ function renderEditor() {
     noteContent.classList.remove("is-syntax-highlighted");
     noteContent.classList.remove("is-developer-mode");
     developerToolbar.hidden = true;
+    updateNoteFormatSettings();
     updateNoteHistoryButtons();
     return;
   }
@@ -160,6 +162,7 @@ function renderEditor() {
   noteContentWrap.classList.toggle("is-developer-mode", isDeveloperNote);
   noteTitle.value = note.title || "";
   setNoteContent(note.content || "");
+  updateNoteFormatSettings();
   noteContent.classList.toggle("is-developer-mode", isDeveloperNote);
   noteContent.spellcheck = !isDeveloperNote;
   noteContent.setAttribute("aria-label", isDeveloperNote ? "Código de la nota" : "Contenido de la nota");

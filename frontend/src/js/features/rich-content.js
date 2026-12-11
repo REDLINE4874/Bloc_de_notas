@@ -205,6 +205,7 @@ function sanitizeNoteContent(html) {
       const fontFamily = node.tagName === "SPAN" ? node.style.fontFamily : "";
       const fontSize = node.tagName === "SPAN" ? node.style.fontSize : "";
       const textColor = node.tagName === "SPAN" ? node.style.color : "";
+      const noteFormat = node.tagName === "SPAN" && node.dataset.noteFormat === "true";
       const isPlainText = node.tagName === "SPAN" && node.getAttribute("data-language") === "plain";
       const storedLanguage = node.getAttribute("data-language");
       const codeLanguage = ["CODE", "PRE"].includes(node.tagName)
@@ -217,6 +218,7 @@ function sanitizeNoteContent(html) {
         node.target = "_blank";
         node.rel = "noopener noreferrer";
       }
+      if (noteFormat) node.dataset.noteFormat = "true";
       if (isPlainText) node.dataset.language = "plain";
       if (codeLanguage) node.dataset.language = codeLanguage;
       if (node.tagName === "CODE" && codeLanguage) node.spellcheck = false;

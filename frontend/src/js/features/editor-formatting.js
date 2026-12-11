@@ -5,6 +5,11 @@ const cutSelectedText = document.getElementById("cutSelectedText");
 const copySelectedText = document.getElementById("copySelectedText");
 const pasteIntoNote = document.getElementById("pasteIntoNote");
 const formatSelectedText = document.getElementById("formatSelectedText");
+const formatActiveNote = document.getElementById("formatActiveNote");
+const formatStyleField = document.getElementById("formatStyleField");
+const formatColorField = document.getElementById("formatColorField");
+const fontSizeDialogTitle = document.getElementById("fontSizeDialogTitle");
+const formatDialogDescription = document.getElementById("formatDialogDescription");
 const textColorInput = document.getElementById("textColorInput");
 const resetTextColor = document.getElementById("resetTextColor");
 const textColorPicker = document.getElementById("textColorPicker");
@@ -21,6 +26,30 @@ let selectionToolbarMode = false;
 let selectionPointerActive = false;
 let selectionToolbarSelectionTimeout = null;
 let selectionToolbarDismissed = false;
+let noteWideFormatMode = false;
+const NOTE_FONT_FAMILY_OPTIONS = [
+  { value: NOTE_FONT_FAMILIES[0], label: "Predeterminada" },
+  { value: NOTE_FONT_FAMILIES[1], label: "Arial" },
+  { value: NOTE_FONT_FAMILIES[2], label: "Aptos (Cuerpo)" },
+  { value: NOTE_FONT_FAMILIES[3], label: "Calibri" },
+  { value: NOTE_FONT_FAMILIES[4], label: "Georgia" },
+  { value: NOTE_FONT_FAMILIES[5], label: "Verdana" },
+  { value: NOTE_FONT_FAMILIES[6], label: "Courier New" },
+  { value: NOTE_FONT_FAMILIES[7], label: "Times New Roman" },
+  { value: NOTE_FONT_FAMILIES[8], label: "Tahoma" },
+  { value: NOTE_FONT_FAMILIES[9], label: "Trebuchet MS" },
+  { value: NOTE_FONT_FAMILIES[10], label: "Cambria" },
+  { value: NOTE_FONT_FAMILIES[11], label: "Garamond" },
+  { value: NOTE_FONT_FAMILIES[12], label: "Palatino Linotype" },
+  { value: NOTE_FONT_FAMILIES[13], label: "Consolas" },
+  { value: NOTE_FONT_FAMILIES[14], label: "Lucida Console" },
+  { value: NOTE_FONT_FAMILIES[15], label: "Helvetica" },
+  { value: NOTE_FONT_FAMILIES[16], label: "Impact" },
+];
+const NOTE_FONT_SIZE_OPTIONS = [
+  "12px", "13px", "14px", "16px",
+  "18px", "20px", "22px", "24px", "26px", "28px", "32px", "36px", "48px", "72px",
+].map((value) => ({ value, label: value.slice(0, -2) }));
 
 const NOTE_THEME_COLORS = [
   { label: "Blanco", value: "#FFFFFF" },
@@ -382,6 +411,10 @@ function isRangeFormatted(range, tagNames) {
 }
 
 function applyInlineStyle(property, value) {
+  if (noteWideFormatMode) {
+    applyNoteWideInlineStyle(property, value);
+    return;
+  }
   restoreEditorSelection();
   const range = getFormattingRange();
   if (range.collapsed) return;
@@ -406,6 +439,69 @@ function applyInlineStyle(property, value) {
   selection.addRange(range);
   saveEditorSelection();
   noteContent.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function applyNoteWideInlineStyle(property, value) {
+  const walker = document.createTreeWalker(noteContent, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) {
+    if (walker.currentNode.textContent) textNodes.push(walker.currentNode);
+  }
+
+  if (textNodes.length === 0) {
+    let marker = noteContent.querySelector('span[data-note-format="true"]');
+    if (!marker) {
+      marker = document.createElement("span");
+      marker.dataset.noteFormat = "true";
+      noteContent.append(marker);
+    }
+    marker.style.setProperty(property, value);
+  } else {
+    textNodes.forEach((textNode) => {
+      const marker = textNode.parentElement?.closest('span[data-note-format="true"]');
+      if (marker) {
+        marker.style.setProperty(property, value);
+        return;
+      }
+      const wrapper = document.createElement("span");
+      wrapper.dataset.noteFormat = "true";
+      wrapper.style.setProperty(property, value);
+      textNode.replaceWith(wrapper);
+      wrapper.append(textNode);
+    });
+  }
+
+  noteContent.style.setProperty(property, value);
+  noteContent.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function syncNoteWideFormattingToTypedText() {
+  let marker = noteContent.querySelector('span[data-note-format="true"]');
+  if (!marker && (noteContent.style.fontFamily || noteContent.style.fontSize)) {
+    marker = document.createElement("span");
+    marker.dataset.noteFormat = "true";
+    if (noteContent.style.fontFamily) marker.style.fontFamily = noteContent.style.fontFamily;
+    if (noteContent.style.fontSize) marker.style.fontSize = noteContent.style.fontSize;
+    noteContent.append(marker);
+  }
+  if (!marker) return;
+
+  const walker = document.createTreeWalker(noteContent, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) {
+    if (walker.currentNode.textContent
+      && !walker.currentNode.parentElement?.closest('span[data-note-format="true"]')) {
+      textNodes.push(walker.currentNode);
+    }
+  }
+  textNodes.forEach((textNode) => {
+    const wrapper = document.createElement("span");
+    wrapper.dataset.noteFormat = "true";
+    if (marker.style.fontFamily) wrapper.style.fontFamily = marker.style.fontFamily;
+    if (marker.style.fontSize) wrapper.style.fontSize = marker.style.fontSize;
+    textNode.replaceWith(wrapper);
+    wrapper.append(textNode);
+  });
 }
 
 function applyToggleFormat(command) {
@@ -495,7 +591,7 @@ function updateFormatToolbarState() {
   const element = parent instanceof Element ? parent : parent?.parentElement;
   const style = element && noteContent.contains(element) ? getComputedStyle(element) : null;
   const fontFamily = style
-    ? NOTE_FONT_FAMILIES.find((family) => family.replace(/["']/g, "").toLowerCase() === style.fontFamily.replace(/["']/g, "").toLowerCase()) || NOTE_FONT_FAMILIES[0]
+    ? NOTE_FONT_FAMILY_OPTIONS.find(({ value }) => value.replace(/["']/g, "").toLowerCase() === style.fontFamily.replace(/["']/g, "").toLowerCase())?.value || NOTE_FONT_FAMILIES[0]
     : NOTE_FONT_FAMILIES[0];
   setShareSelectValue("fontFamilySelect", fontFamily);
   const size = style ? `${Math.round(parseFloat(style.fontSize))}px` : "";
@@ -515,6 +611,48 @@ function updateFormatToolbarState() {
     }
     button.setAttribute("aria-pressed", String(pressed));
   });
+}
+
+function getNoteWideFormatValues() {
+  let textNode = null;
+  const walker = document.createTreeWalker(noteContent, NodeFilter.SHOW_TEXT);
+  if (walker.nextNode()) textNode = walker.currentNode;
+  const marker = noteContent.querySelector('span[data-note-format="true"]');
+  if (!marker) {
+    noteContent.style.removeProperty("font-family");
+    noteContent.style.removeProperty("font-size");
+  }
+  const styleElement = marker || textNode?.parentElement || noteContent;
+  const style = getComputedStyle(styleElement);
+  const fontFamily = NOTE_FONT_FAMILY_OPTIONS.find(({ value }) => (
+    value.replace(/["']/g, "").toLowerCase() === style.fontFamily.replace(/["']/g, "").toLowerCase()
+  ))?.value || NOTE_FONT_FAMILIES[0];
+  const fontSize = `${Math.round(parseFloat(style.fontSize))}px`;
+  return {
+    fontFamily,
+    fontSize: NOTE_FONT_SIZE_OPTIONS.some(({ value }) => value === fontSize) ? fontSize : "16px",
+  };
+}
+
+function updateNoteFormatSettings() {
+  const note = currentNote();
+  formatActiveNote.disabled = activeSection !== "editor" || !note || !canEditNote(note);
+  if (!note) {
+    noteContent.style.removeProperty("font-family");
+    noteContent.style.removeProperty("font-size");
+    setShareSelectValue("fontFamilySelect", NOTE_FONT_FAMILIES[0]);
+    setShareSelectValue("fontSizeSelect", "16px");
+    return;
+  }
+
+  const formatValues = getNoteWideFormatValues();
+  const marker = noteContent.querySelector('span[data-note-format="true"]');
+  if (marker?.style.fontFamily) noteContent.style.fontFamily = marker.style.fontFamily;
+  else noteContent.style.removeProperty("font-family");
+  if (marker?.style.fontSize) noteContent.style.fontSize = marker.style.fontSize;
+  else noteContent.style.removeProperty("font-size");
+  setShareSelectValue("fontFamilySelect", formatValues.fontFamily);
+  setShareSelectValue("fontSizeSelect", formatValues.fontSize);
 }
 
 function positionSelectionFormatToolbar(range = savedEditorSelection) {
@@ -545,7 +683,7 @@ function positionSelectionFormatToolbar(range = savedEditorSelection) {
   fontSizeDialog.style.top = `${top}px`;
 }
 
-function openFormatDialog(selectionToolbar = false) {
+function openFormatDialog(selectionToolbar = false, noteWideFormat = false) {
   if (noteContent.getAttribute("contenteditable") !== "true") return;
   if (fontSizeDialog.open) {
     if (selectionToolbarMode && !selectionToolbar) closeFormatDialog(true, false);
@@ -564,6 +702,13 @@ function openFormatDialog(selectionToolbar = false) {
   pendingEditorSelection = activeSelection || (savedSelectionIsActive ? savedEditorSelection.cloneRange() : null);
   savedEditorSelection = pendingEditorSelection?.cloneRange() || null;
   if (selectionToolbar) selectionToolbarDismissed = false;
+  noteWideFormatMode = noteWideFormat;
+  formatStyleField.hidden = noteWideFormat;
+  formatColorField.hidden = noteWideFormat;
+  fontSizeDialogTitle.textContent = noteWideFormat ? "Formato de la nota activa" : "Formato de texto";
+  formatDialogDescription.textContent = noteWideFormat
+    ? "Elige la fuente y el tamaño para todo el contenido de esta nota."
+    : "Elige la fuente, el tamaño, el estilo y el color del texto seleccionado.";
   settingsMenu.hidden = true;
   settingsButton.setAttribute("aria-expanded", "false");
   selectionToolbarMode = selectionToolbar;
@@ -580,6 +725,11 @@ function openFormatDialog(selectionToolbar = false) {
     });
   } else fontSizeDialog.showModal();
   updateFormatToolbarState();
+  if (noteWideFormat) {
+    const formatValues = getNoteWideFormatValues();
+    setShareSelectValue("fontFamilySelect", formatValues.fontFamily);
+    setShareSelectValue("fontSizeSelect", formatValues.fontSize);
+  }
   if (selectionToolbar) positionSelectionFormatToolbar();
   else document.getElementById("fontSizeSelectButton").focus();
 }
@@ -991,10 +1141,16 @@ function closeFormatDialog(saveChanges, restoreEditorFocus = true) {
   savedEditorSelection = selectionToRestore;
   pendingEditorSelection = null;
   selectionToolbarMode = false;
+  noteWideFormatMode = false;
+  formatStyleField.hidden = false;
+  formatColorField.hidden = false;
+  fontSizeDialogTitle.textContent = "Formato de texto";
+  formatDialogDescription.textContent = "Elige la fuente, el tamaño, el estilo y el color del texto seleccionado.";
   fontSizeDialog.classList.remove("is-selection-toolbar");
   fontSizeDialog.style.removeProperty("left");
   fontSizeDialog.style.removeProperty("top");
   fontSizeDialog.close();
+  updateNoteFormatSettings();
   if (restoreEditorFocus && currentNote()) {
     noteContent.focus();
     restoreEditorSelection(savedEditorSelection);
@@ -1066,6 +1222,11 @@ window.addEventListener("scroll", () => {
   if (selectionToolbarMode) positionSelectionFormatToolbar();
 }, true);
 findInNote.addEventListener("click", openNoteFind);
+formatActiveNote.addEventListener("click", () => {
+  if (formatActiveNote.disabled) return;
+  openFormatDialog(false, true);
+});
+noteContent.addEventListener("input", syncNoteWideFormattingToTypedText);
 document.addEventListener("click", (event) => {
   if (settingsMenu.hidden || event.target.closest(".settings-control")) return;
   settingsMenu.hidden = true;
@@ -1078,19 +1239,8 @@ document.addEventListener("keydown", (event) => {
     settingsButton.focus();
   }
 });
-initializeShareSelect("fontFamilySelect", "Predeterminada", [
-  { value: NOTE_FONT_FAMILIES[0], label: "Predeterminada" },
-  { value: NOTE_FONT_FAMILIES[1], label: "Arial" },
-  { value: NOTE_FONT_FAMILIES[2], label: "Aptos (Cuerpo)" },
-  { value: NOTE_FONT_FAMILIES[3], label: "Calibri" },
-  { value: NOTE_FONT_FAMILIES[4], label: "Georgia" },
-  { value: NOTE_FONT_FAMILIES[5], label: "Verdana" },
-  { value: NOTE_FONT_FAMILIES[6], label: "Courier New" },
-], (value) => applyInlineStyle("font-family", value));
-initializeShareSelect("fontSizeSelect", "16", [
-  "12px", "13px", "14px", "16px",
-  "18px", "20px", "22px", "24px", "26px", "28px", "32px", "36px", "48px", "72px",
-].map((value) => ({ value, label: value.slice(0, -2) })), (value) => applyInlineStyle("font-size", value));
+initializeShareSelect("fontFamilySelect", "Predeterminada", NOTE_FONT_FAMILY_OPTIONS, (value) => applyInlineStyle("font-family", value));
+initializeShareSelect("fontSizeSelect", "16", NOTE_FONT_SIZE_OPTIONS, (value) => applyInlineStyle("font-size", value));
 initializeShareSelect("shareUsername", "Selecciona un usuario", []);
 initializeShareSelect("sharePermission", "Selecciona un permiso", [
   { value: "view", label: "Solo lectura" },
