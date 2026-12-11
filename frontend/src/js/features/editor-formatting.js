@@ -441,7 +441,78 @@ function applyInlineStyle(property, value) {
   noteContent.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
+function captureNoteSelectionBoundaries(range) {
+  if (!range
+    || !noteContent.contains(range.startContainer)
+    || !noteContent.contains(range.endContainer)) return null;
+
+  const captureBoundary = (container, offset) => ({
+    container,
+    offset,
+    beforeNode: container.nodeType === Node.TEXT_NODE ? null : container.childNodes[offset - 1] || null,
+    afterNode: container.nodeType === Node.TEXT_NODE ? null : container.childNodes[offset] || null,
+  });
+  return {
+    start: captureBoundary(range.startContainer, range.startOffset),
+    end: captureBoundary(range.endContainer, range.endOffset),
+  };
+}
+
+function getDirectChildWithin(node, parent) {
+  let child = node;
+  while (child && child.parentNode !== parent) child = child.parentNode;
+  return child?.parentNode === parent ? child : null;
+}
+
+function restoreNoteSelectionBoundaries(snapshot) {
+  if (!snapshot) return null;
+  const restoreBoundary = ({ container, offset, beforeNode, afterNode }) => {
+    if (!noteContent.contains(container)) return null;
+    if (container.nodeType === Node.TEXT_NODE) {
+      return { container, offset: Math.min(offset, container.textContent.length) };
+    }
+    const afterChild = afterNode && getDirectChildWithin(afterNode, container);
+    if (afterChild) return { container, offset: Array.prototype.indexOf.call(container.childNodes, afterChild) };
+    const beforeChild = beforeNode && getDirectChildWithin(beforeNode, container);
+    if (beforeChild) {
+      return { container, offset: Array.prototype.indexOf.call(container.childNodes, beforeChild) + 1 };
+    }
+    return { container, offset: Math.min(offset, container.childNodes.length) };
+  };
+  const start = restoreBoundary(snapshot.start);
+  const end = restoreBoundary(snapshot.end);
+  if (!start || !end) return null;
+
+  const range = document.createRange();
+  range.setStart(start.container, start.offset);
+  range.setEnd(end.container, end.offset);
+  return range;
+}
+
+function captureNoteSelectionState() {
+  return {
+    active: captureNoteSelectionBoundaries(getEditorSelectionRange()),
+    saved: captureNoteSelectionBoundaries(savedEditorSelection),
+    pending: captureNoteSelectionBoundaries(pendingEditorSelection),
+  };
+}
+
+function restoreNoteSelectionState(state) {
+  const saved = restoreNoteSelectionBoundaries(state.saved);
+  const pending = restoreNoteSelectionBoundaries(state.pending);
+  if (saved) savedEditorSelection = saved;
+  if (pending) pendingEditorSelection = pending;
+
+  const active = restoreNoteSelectionBoundaries(state.active);
+  if (!active) return;
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(active);
+  savedEditorSelection = active.cloneRange();
+}
+
 function applyNoteWideInlineStyle(property, value) {
+  const selectionState = captureNoteSelectionState();
   const walker = document.createTreeWalker(noteContent, NodeFilter.SHOW_TEXT);
   const textNodes = [];
   while (walker.nextNode()) {
@@ -472,10 +543,12 @@ function applyNoteWideInlineStyle(property, value) {
   }
 
   noteContent.style.setProperty(property, value);
+  restoreNoteSelectionState(selectionState);
   noteContent.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 function syncNoteWideFormattingToTypedText() {
+  const selectionState = captureNoteSelectionState();
   let marker = noteContent.querySelector('span[data-note-format="true"]');
   if (!marker && (noteContent.style.fontFamily || noteContent.style.fontSize)) {
     marker = document.createElement("span");
@@ -502,6 +575,7 @@ function syncNoteWideFormattingToTypedText() {
     textNode.replaceWith(wrapper);
     wrapper.append(textNode);
   });
+  restoreNoteSelectionState(selectionState);
 }
 
 function applyToggleFormat(command) {
