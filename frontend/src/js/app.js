@@ -104,6 +104,22 @@ if (!supabaseReady) {
     const { error } = await client.auth.signOut();
     if (error) setGlobalStatus(`No se pudo cerrar la sesión: ${error.message}`, true);
   });
+  const syncMobileShellVisibility = () => {
+    const mobileTabbar = document.getElementById("mobileTabbar");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    const mobileDrawerBackdrop = document.getElementById("mobileDrawerBackdrop");
+    const appVisible = !appShell.hidden;
+    if (mobileTabbar) mobileTabbar.hidden = !appVisible || window.innerWidth > 600;
+    if (!appVisible) {
+      if (mobileDrawer) mobileDrawer.hidden = true;
+      if (mobileDrawerBackdrop) mobileDrawerBackdrop.hidden = true;
+    }
+  };
+  syncMobileShellVisibility();
+  new MutationObserver(syncMobileShellVisibility).observe(appShell, {
+    attributes: true,
+    attributeFilter: ["hidden"],
+  });
   accountToggle.addEventListener("click", () => {
     const showName = accountPopover.hidden;
     accountPopover.hidden = !showName;
@@ -299,7 +315,7 @@ if (!supabaseReady) {
   noteContent.addEventListener("keyup", saveEditorSelection);
   noteContent.addEventListener("mouseup", saveEditorSelection);
   noteContent.addEventListener("scroll", () => {
-    noteContentHighlights.style.transform = `translate(${-noteContent.scrollLeft}px, ${-noteContent.scrollTop}px)`;
+    syncNoteContentHighlightsViewport();
   }, { passive: true });
   noteFindInput.addEventListener("input", () => {
     noteFindCurrent = 0;
@@ -319,6 +335,100 @@ if (!supabaseReady) {
   openEditor.addEventListener("click", () => navigateToSection("editor"));
   openMyNotes.addEventListener("click", () => navigateToSection("my-notes"));
   openSharedNotes.addEventListener("click", () => navigateToSection("shared"));
+  const mobileMenuButton = document.getElementById("mobileMenuButton");
+  const mobileDrawer = document.getElementById("mobileDrawer");
+  const mobileDrawerBackdrop = document.getElementById("mobileDrawerBackdrop");
+  const closeMobileDrawer = () => {
+    if (!mobileDrawer || !mobileDrawerBackdrop) return;
+    mobileDrawer.hidden = true;
+    mobileDrawerBackdrop.hidden = true;
+    mobileMenuButton?.setAttribute("aria-expanded", "false");
+  };
+  const openMobileDrawer = () => {
+    if (!mobileDrawer || !mobileDrawerBackdrop) return;
+    mobileDrawer.hidden = false;
+    mobileDrawerBackdrop.hidden = false;
+    mobileMenuButton?.setAttribute("aria-expanded", "true");
+  };
+  mobileMenuButton?.addEventListener("click", openMobileDrawer);
+  document.getElementById("mobileDrawerClose")?.addEventListener("click", closeMobileDrawer);
+  mobileDrawerBackdrop?.addEventListener("click", closeMobileDrawer);
+  document.querySelectorAll("[data-mobile-section]").forEach((button) => {
+    button.addEventListener("click", () => {
+      closeMobileDrawer();
+      navigateToSection(button.dataset.mobileSection);
+    });
+  });
+  document.querySelectorAll("[data-mobile-tab]").forEach((button) => {
+    button.addEventListener("click", () => navigateToSection(button.dataset.mobileTab));
+  });
+  document.getElementById("mobileFormatTab")?.addEventListener("click", () => {
+    if (canEditCurrentNoteContent()) openFormatDialog(false, false);
+  });
+  document.getElementById("mobileSettings")?.addEventListener("click", () => {
+    closeMobileDrawer();
+    if (settingsMenu) settingsMenu.hidden = true;
+    const sheet = document.getElementById("mobileSettingsSheet");
+    const backdrop = document.getElementById("mobileSettingsBackdrop");
+    if (sheet) sheet.hidden = false;
+    if (backdrop) backdrop.hidden = false;
+  });
+  const closeMobileSettings = () => {
+    const sheet = document.getElementById("mobileSettingsSheet");
+    const backdrop = document.getElementById("mobileSettingsBackdrop");
+    if (sheet) sheet.hidden = true;
+    if (backdrop) backdrop.hidden = true;
+  };
+  document.getElementById("mobileSettingsBackdrop")?.addEventListener("click", closeMobileSettings);
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const sheet = document.getElementById("mobileSettingsSheet");
+    if (sheet && !sheet.hidden) closeMobileSettings();
+  });
+  document.getElementById("mobileDeveloperModeSetting")?.addEventListener("click", () => {
+    developerModeToggle.click();
+    const state = document.getElementById("mobileDeveloperModeState");
+    if (state) state.textContent = developerModeToggle.checked ? "Activado" : "Desactivado";
+  });
+  document.getElementById("mobileImportSetting")?.addEventListener("click", () => document.getElementById("importTextFile")?.click());
+  document.getElementById("mobileUpdatesSetting")?.addEventListener("click", () => {
+    document.getElementById("checkForUpdates")?.click();
+  });
+  const desktopUpdateStatus = document.getElementById("updateStatus");
+  const mobileUpdateStatus = document.getElementById("mobileUpdateStatus");
+  if (desktopUpdateStatus && mobileUpdateStatus) {
+    mobileUpdateStatus.textContent = desktopUpdateStatus.textContent;
+    new MutationObserver(() => {
+      mobileUpdateStatus.textContent = desktopUpdateStatus.textContent;
+    }).observe(desktopUpdateStatus, { childList: true, characterData: true, subtree: true });
+  }
+  document.getElementById("mobileDeveloperModeSetting")?.addEventListener("click", () => {
+    const state = document.getElementById("mobileDeveloperModeState");
+    if (state) state.textContent = developerModeToggle.checked ? "Activado" : "Desactivado";
+  });
+  document.getElementById("mobileSignOut")?.addEventListener("click", async () => {
+    await flushNoteSave();
+    const { error } = await client.auth.signOut();
+    if (error) setGlobalStatus(`No se pudo cerrar la sesión: ${error.message}`, true);
+  });
+  const signOutMobileHeader = async () => {
+    await flushNoteSave();
+    const { error } = await client.auth.signOut();
+    if (error) setGlobalStatus(`No se pudo cerrar la sesión: ${error.message}`, true);
+  };
+  document.getElementById("mobileHeaderSignOut")?.addEventListener("click", signOutMobileHeader);
+  document.getElementById("mobileUserButton")?.addEventListener("click", openMobileDrawer);
+  window.addEventListener("resize", () => {
+    syncMobileShellVisibility();
+    if (window.innerWidth > 600) closeMobileDrawer();
+    if (window.innerWidth > 600) {
+      closeMobileDrawer();
+      const mobileTabbar = document.getElementById("mobileTabbar");
+      if (window.innerWidth > 600) mobileTabbar.hidden = true;
+    } else {
+      updateSectionVisibility();
+    }
+  });
   libraryNotesList.addEventListener("click", async (event) => {
     const actionButton = event.target.closest("[data-note-action-id]");
     if (actionButton) {

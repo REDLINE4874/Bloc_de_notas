@@ -392,11 +392,15 @@ function discardDraft() {
 
 async function loadNotes() {
   setGlobalStatus("");
+  notesLoading = true;
+  renderLibrarySection();
   const { data, error } = await client
     .from("notes")
     .select("id, user_id, title, content, developer_mode, code_language, note_date, updated_at")
     .order("updated_at", { ascending: false });
   if (error) {
+    notesLoading = false;
+    renderLibrarySection();
     setGlobalStatus(`No se pudieron cargar las notas: ${error.message}`, true);
     return;
   }
@@ -472,6 +476,7 @@ async function loadNotes() {
   }
   if (!openNoteIds.includes(activeNoteId)) activeNoteId = openNoteIds[0] || null;
   saveOpenNoteState();
+  notesLoading = false;
   renderNoteList();
   renderLibrarySection();
   renderEditor();
@@ -515,6 +520,7 @@ async function createNote(title = "", content = "", successMessage = "Nota nueva
   saveOpenNoteState();
   renderNoteList();
   renderLibrarySection();
+  updateSectionVisibility();
   renderEditor();
   noteTitle.focus();
   setSaveStatus(successMessage, false, true);

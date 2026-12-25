@@ -289,5 +289,10 @@ settingsButton.addEventListener("click", () => {
   const willOpen = settingsMenu.hidden;
   settingsMenu.hidden = !willOpen;
   settingsButton.setAttribute("aria-expanded", String(willOpen));
+  if (willOpen) {
+    settingsMenu.classList.remove("is-options-entering");
+    void settingsMenu.offsetWidth;
+    settingsMenu.classList.add("is-options-entering");
+  }
 });
 

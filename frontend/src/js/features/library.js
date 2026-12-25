@@ -36,6 +36,22 @@ function renderNoteList() {
 }
 
 function renderLibrarySection() {
+  if (notesLoading) {
+    const showingShared = activeSection === "shared";
+    libraryTitle.textContent = showingShared ? "Compartidas" : "Mis notas";
+    libraryDescription.textContent = "Cargando notas...";
+    librarySearch.hidden = true;
+    libraryEmpty.hidden = true;
+    libraryNotesList.setAttribute("aria-busy", "true");
+    libraryNotesList.innerHTML = Array.from({ length: 6 }, (_, index) => `
+      <div class="notes-library-skeleton" aria-hidden="true" style="--skeleton-index:${index}">
+        <span class="notes-library-skeleton__title"></span>
+        <span class="notes-library-skeleton__meta"></span>
+      </div>
+    `).join("");
+    return;
+  }
+
   const ownedNotes = loadedNotes.filter(isNoteOwner);
   const outgoingShareIds = new Set(
     [...ownerShares.entries()]
@@ -63,6 +79,7 @@ function renderLibrarySection() {
       ? "Notas que compartiste y notas que otros usuarios compartieron contigo."
       : "Tus notas guardadas. Selecciona una para abrirla en el lienzo.";
   librarySearch.hidden = false;
+  libraryNotesList.removeAttribute("aria-busy");
   libraryEmpty.textContent = searching
     ? (query ? `No se encontraron notas que coincidan con "${query}".` : "")
     : query
@@ -114,6 +131,26 @@ function updateSectionVisibility() {
   noteTabbar.hidden = !isEditor;
   workspace.hidden = !isEditor;
   libraryView.hidden = isEditor;
+  document.querySelectorAll("[data-mobile-tab]").forEach((button) => {
+    if (button.dataset.mobileTab === activeSection) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  const mobileTabbar = document.getElementById("mobileTabbar");
+  const appVisible = !appShell.hidden;
+  if (mobileTabbar) mobileTabbar.hidden = window.innerWidth > 600 || !appVisible;
+  document.getElementById("canvasFormatNav").hidden = !isEditor;
+  document.getElementById("canvasFormatTrigger").hidden = !isEditor;
+  if (isEditor) {
+    const canvasFormatNav = document.getElementById("canvasFormatNav");
+    canvasFormatNav.classList.remove("is-entering");
+    void canvasFormatNav.offsetWidth;
+    canvasFormatNav.classList.add("is-entering");
+    workspace.classList.remove("is-section-entering");
+    void workspace.offsetWidth;
+    workspace.classList.add("is-section-entering");
+  } else {
+    workspace.classList.remove("is-section-entering");
+  }
   [
     [openEditor, "editor"],
     [openMyNotes, "my-notes"],
@@ -129,8 +166,20 @@ function updateSectionVisibility() {
 async function navigateToSection(section) {
   if (section !== activeSection) await flushNoteSave();
   if (section !== "editor" && !noteFindPanel.hidden) closeNoteFind(false);
+  const sectionChanged = section !== activeSection;
   activeSection = section;
-  updateSectionVisibility();
+
+  if (sectionChanged && (section === "my-notes" || section === "shared")) {
+    notesLoading = true;
+    updateSectionVisibility();
+    window.setTimeout(() => {
+      if (activeSection !== section) return;
+      notesLoading = false;
+      updateSectionVisibility();
+    }, 450);
+  } else {
+    updateSectionVisibility();
+  }
   if (section === "search") {
     noteSearchInput.focus();
     noteSearchInput.select();
@@ -207,24 +256,33 @@ function updateNoteFindHighlights() {
   }
   Array.from(noteContentHighlights.childNodes).forEach(collectTextRanges);
 
+  let matchCursor = 0;
   textNodes.forEach(({ node, start, end }) => {
     if (!node.nodeValue || start === end) return;
+    while (matchCursor < noteFindMatches.length && noteFindMatches[matchCursor].end <= start) {
+      matchCursor += 1;
+    }
     const segments = [];
     let textFrom = start;
-    noteFindMatches.forEach((match, index) => {
+    let index = matchCursor;
+    while (index < noteFindMatches.length) {
+      const match = noteFindMatches[index];
+      if (match.start >= end) break;
       const overlapStart = Math.max(start, match.start);
       const overlapEnd = Math.min(end, match.end);
-      if (overlapStart >= overlapEnd) return;
-      if (textFrom < overlapStart) {
-        segments.push(document.createTextNode(node.nodeValue.slice(textFrom - start, overlapStart - start)));
+      if (overlapStart < overlapEnd) {
+        if (textFrom < overlapStart) {
+          segments.push(document.createTextNode(node.nodeValue.slice(textFrom - start, overlapStart - start)));
+        }
+        const mark = document.createElement("mark");
+        mark.dataset.findIndex = String(index);
+        mark.textContent = node.nodeValue.slice(overlapStart - start, overlapEnd - start);
+        if (index === noteFindCurrent) mark.classList.add("is-current");
+        segments.push(mark);
+        textFrom = overlapEnd;
       }
-      const mark = document.createElement("mark");
-      mark.dataset.findIndex = String(index);
-      mark.textContent = node.nodeValue.slice(overlapStart - start, overlapEnd - start);
-      if (index === noteFindCurrent) mark.classList.add("is-current");
-      segments.push(mark);
-      textFrom = overlapEnd;
-    });
+      index += 1;
+    }
     if (textFrom < end) {
       segments.push(document.createTextNode(node.nodeValue.slice(textFrom - start)));
     }
@@ -235,13 +293,14 @@ function updateNoteFindHighlights() {
     : "No hay resultados";
   noteFindPrevious.disabled = noteFindMatches.length === 0;
   noteFindNext.disabled = noteFindMatches.length === 0;
-  noteContentHighlights.style.transform = `translate(${-noteContent.scrollLeft}px, ${-noteContent.scrollTop}px)`;
+  syncNoteContentHighlightsViewport();
 }
 
 function openNoteFind() {
   if (!currentNote()) return false;
   noteFindPanel.hidden = false;
   noteContentHighlights.hidden = false;
+  noteContentHighlights.classList.add("is-searching");
   noteContent.classList.add("is-find-open");
   noteFindCurrent = 0;
   updateNoteFindHighlights();
@@ -253,9 +312,11 @@ function openNoteFind() {
 function closeNoteFind(restoreFocus = true) {
   noteFindPanel.hidden = true;
   noteContentHighlights.hidden = true;
+  noteContentHighlights.classList.remove("is-searching");
   noteContent.classList.remove("is-find-open");
   noteFindInput.value = "";
   updateNoteFindHighlights();
+  prepareSavedContentReveal();
   if (restoreFocus && activeSection === "editor" && !noteEditor.hidden) noteContent.focus();
 }
 
@@ -274,7 +335,7 @@ function moveNoteFindMatch(direction) {
       noteContent.scrollTop + matchRect.top - textareaRect.top - noteContent.clientHeight * 0.35,
     ),
   );
-  noteContentHighlights.style.transform = `translate(${-noteContent.scrollLeft}px, ${-noteContent.scrollTop}px)`;
+  syncNoteContentHighlightsViewport();
 }
 
 async function handleGlobalKeydown(event) {

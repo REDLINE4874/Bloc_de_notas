@@ -251,6 +251,48 @@ function sanitizeNoteContent(html) {
   return root.innerHTML;
 }
 
+var savedContentRevealObserver = null;
+var savedContentScrollTop = 0;
+var savedContentScrollingDown = true;
+
+function prepareSavedContentReveal() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  if (savedContentRevealObserver) savedContentRevealObserver.disconnect();
+  const revealItems = Array.from(noteContent.children).filter((element) => element.nodeType === Node.ELEMENT_NODE);
+  if (!revealItems.length && noteContent.textContent.trim()) {
+    noteContent.classList.remove("is-visible");
+    noteContent.classList.add("saved-content-reveal", "saved-content-container-reveal");
+    void noteContent.offsetWidth;
+    noteContent.classList.add("is-visible");
+    return;
+  }
+  noteContent.classList.remove("saved-content-container-reveal", "saved-content-reveal", "is-visible");
+  revealItems.forEach((element, index) => {
+    element.classList.remove("is-visible");
+    element.classList.add("saved-content-reveal");
+    element.style.setProperty("--reveal-index", String(Math.min(index, 12)));
+  });
+  if (!revealItems.length) return;
+
+  savedContentRevealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.remove("is-visible");
+        void entry.target.offsetWidth;
+        entry.target.classList.add("is-visible");
+        return;
+      }
+      entry.target.classList.remove("is-visible");
+    });
+  }, {
+    root: noteContent,
+    rootMargin: "0px 0px -8% 0px",
+    threshold: 0.12,
+  });
+  revealItems.forEach((element) => savedContentRevealObserver.observe(element));
+}
+
 function setNoteContent(content) {
   const storedContent = String(content ?? "");
   const isRichContent = storedContent.startsWith(NOTE_CONTENT_PREFIX);
@@ -259,6 +301,7 @@ function setNoteContent(content) {
     : noteContent.textContent;
   if (currentContent === storedContent) {
     linkifyNoteContent({ includeTrailingUrl: true });
+    prepareSavedContentReveal();
     return;
   }
 
@@ -269,6 +312,7 @@ function setNoteContent(content) {
     noteContent.textContent = storedContent;
   }
   linkifyNoteContent({ includeTrailingUrl: true });
+  prepareSavedContentReveal();
 }
 
 function getPlainTextFromRichContent(root, trimTrailingNewline = true) {
@@ -685,12 +729,30 @@ function updateSyntaxHighlights() {
 function syncNoteContentHighlightsViewport() {
   if (noteContent.clientWidth > 0) {
     noteContentHighlights.style.insetInlineEnd = "auto";
+    noteContentHighlights.style.right = "auto";
+    noteContentHighlights.style.left = `${-noteContent.scrollLeft}px`;
+    noteContentHighlights.style.top = `${-noteContent.scrollTop}px`;
+    noteContentHighlights.style.bottom = "auto";
     noteContentHighlights.style.width = `${noteContent.clientWidth}px`;
+    noteContentHighlights.style.height = `${Math.max(noteContent.scrollHeight, noteContent.clientHeight)}px`;
   }
-  noteContentHighlights.style.transform = `translate(${-noteContent.scrollLeft}px, ${-noteContent.scrollTop}px)`;
+  noteContentHighlights.style.transform = "none";
 }
 
 noteContent.addEventListener("scroll", () => {
+  const nextScrollTop = noteContent.scrollTop;
+  const previousDirection = savedContentScrollingDown;
+  savedContentScrollingDown = nextScrollTop >= savedContentScrollTop;
+  savedContentScrollTop = nextScrollTop;
+  if (
+    noteContent.classList.contains("saved-content-container-reveal")
+    && savedContentScrollingDown
+    && savedContentScrollingDown !== previousDirection
+  ) {
+    noteContent.classList.remove("is-visible");
+    void noteContent.offsetWidth;
+    noteContent.classList.add("is-visible");
+  }
   syncNoteContentHighlightsViewport();
   updateCodeBlockControls();
 }, { passive: true });

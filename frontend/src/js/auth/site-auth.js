@@ -15,6 +15,9 @@ async function handleSession(session) {
     currentUser = null;
     appShell.hidden = true;
     authScreen.hidden = false;
+    document.getElementById("mobileTabbar").hidden = true;
+    document.getElementById("mobileDrawer").hidden = true;
+    document.getElementById("mobileDrawerBackdrop").hidden = true;
     accountPopover.hidden = true;
     accountToggle.setAttribute("aria-expanded", "false");
     accountToggle.setAttribute("aria-label", "Mostrar nombre de usuario");
@@ -72,10 +75,15 @@ async function handleSession(session) {
   recoveryActive = false;
   authScreen.hidden = true;
   appShell.hidden = false;
+  updateSectionVisibility();
   const username = profile.username?.trim() || "Usuario";
   accountPopoverName.textContent = username;
+  const mobileDrawerProfileName = document.getElementById("mobileDrawerProfileName");
+  if (mobileDrawerProfileName) mobileDrawerProfileName.textContent = username;
   accountPopover.hidden = true;
   accountToggle.textContent = username.charAt(0).toUpperCase();
+  const mobileUserButton = document.getElementById("mobileUserButton");
+  if (mobileUserButton) mobileUserButton.textContent = username.charAt(0).toUpperCase();
   accountToggle.setAttribute("aria-expanded", "false");
   accountToggle.setAttribute("aria-label", "Mostrar nombre de usuario");
   await loadNotes();

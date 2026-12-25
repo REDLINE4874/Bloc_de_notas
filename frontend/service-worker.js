@@ -1,12 +1,12 @@
-const CACHE_NAME = "notas-standalone-shell-v59";
+const CACHE_NAME = "notas-standalone-shell-v94";
 const CACHE_PREFIX = "notas-standalone-shell-";
 const APP_SHELL = new URL("./", self.location.href).toString();
 const SHELL_FILES = [
   APP_SHELL,
   new URL("./src/css/estilos.css", self.location.href).toString(),
+  new URL("./src/css/animaciones.css", self.location.href).toString(),
   new URL("./src/css/material-theme.css", self.location.href).toString(),
   new URL("./src/css/fundamentos.css", self.location.href).toString(),
-  new URL("./src/css/fondo-personalizado.css", self.location.href).toString(),
   new URL("./src/css/autenticacion.css", self.location.href).toString(),
   new URL("./src/css/navegacion.css", self.location.href).toString(),
   new URL("./src/css/editor.css", self.location.href).toString(),
@@ -15,7 +15,6 @@ const SHELL_FILES = [
   new URL("./src/js/core/state.js", self.location.href).toString(),
   new URL("./src/js/core/ui.js", self.location.href).toString(),
   new URL("./src/js/components/theme.js", self.location.href).toString(),
-  new URL("./src/js/components/theme-background-picker.js", self.location.href).toString(),
   new URL("./src/js/features/rich-content.js", self.location.href).toString(),
   new URL("./src/js/core/notes-utils.js", self.location.href).toString(),
   new URL("./src/js/auth/site-auth.js", self.location.href).toString(),
@@ -24,6 +23,7 @@ const SHELL_FILES = [
   new URL("./src/js/features/sharing.js", self.location.href).toString(),
   new URL("./src/js/features/editor-formatting.js", self.location.href).toString(),
   new URL("./src/js/app.js", self.location.href).toString(),
+  new URL("./src/js/app-entrance.js", self.location.href).toString(),
   new URL("./src/js/auth/supabase-config.js", self.location.href).toString(),
   new URL("./manifest.webmanifest", self.location.href).toString(),
   new URL("./assets/icons/logoapp.svg?v=11", self.location.href).toString(),

@@ -23,7 +23,6 @@
     <script src="src/js/core/state.js" defer></script>
     <script src="src/js/core/ui.js" defer></script>
     <script src="src/js/components/theme.js" defer></script>
-    <script src="src/js/components/theme-background-picker.js" defer></script>
     <script src="src/js/features/rich-content.js" defer></script>
     <script src="src/js/core/notes-utils.js" defer></script>
     <script src="src/js/auth/site-auth.js" defer></script>
@@ -32,6 +31,7 @@
     <script src="src/js/features/sharing.js" defer></script>
     <script src="src/js/features/editor-formatting.js" defer></script>
     <script src="src/js/app.js" defer></script>
+    <script src="src/js/app-entrance.js" defer></script>
   </head>
   <body>
     <section class="auth-shell" id="authScreen" aria-labelledby="authTitle">
@@ -73,6 +73,19 @@
 
     <main class="app-shell" id="appShell" hidden>
       <header class="app-header">
+        <div class="mobile-app-bar" id="mobileAppBar">
+          <button class="mobile-app-bar__menu" id="mobileMenuButton" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileDrawer">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+          <img class="mobile-app-bar__logo" src="assets/icons/logoapp.svg" alt="" aria-hidden="true" />
+          <span class="mobile-app-bar__title">Notas</span>
+          <div class="mobile-app-bar__actions">
+            <button class="mobile-app-bar__user" id="mobileUserButton" type="button" aria-label="Usuario">C</button>
+            <button class="mobile-app-bar__signout" id="mobileHeaderSignOut" type="button" aria-label="Cerrar sesión">
+              <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+            </button>
+          </div>
+        </div>
         <div class="app-header__top">
           
           <nav class="app-header__controls" aria-label="Navegación principal">
@@ -104,9 +117,6 @@
                     </span>
                     <input id="developerModeToggle" type="checkbox" switch role="switch" aria-describedby="developerModeDescription" />
                   </div>
-                  <button class="settings-menu__option" id="formatActiveNote" type="button" disabled>
-                    <span>Formato de la nota activa</span>
-                  </button>
                   <button class="settings-menu__option" id="importTextFile" type="button">
                     <span>Importar archivo TXT</span>
                   </button>
@@ -119,9 +129,33 @@
               </div>
               <input id="textFileInput" type="file" accept=".txt,text/plain" hidden />
             </div>
+            <div class="canvas-format-nav" id="canvasFormatNav" aria-label="Formato del lienzo" hidden>
+              <div class="share-select canvas-format-nav__family" data-share-select="canvasFontFamily">
+                <input id="canvasFontFamily" type="hidden" value="'Harmonia Sans', 'Segoe UI', system-ui, sans-serif" />
+                <button class="share-select__trigger" id="canvasFontFamilyButton" type="button" aria-label="Fuente del lienzo" aria-haspopup="listbox" aria-expanded="false" aria-controls="canvasFontFamilyOptions">
+                  <span id="canvasFontFamilyValue"></span>
+                  <svg class="share-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+                <div class="share-select__options" id="canvasFontFamilyOptions" role="listbox" aria-label="Fuente del lienzo" hidden></div>
+              </div>
+              <div class="share-select canvas-format-nav__size" data-share-select="canvasFontSize">
+                <input id="canvasFontSize" type="hidden" value="16px" />
+                <button class="share-select__trigger" id="canvasFontSizeButton" type="button" aria-label="Tamaño del lienzo" aria-haspopup="listbox" aria-expanded="false" aria-controls="canvasFontSizeOptions">
+                  <span id="canvasFontSizeValue"></span>
+                  <svg class="share-select__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+                <div class="share-select__options" id="canvasFontSizeOptions" role="listbox" aria-label="Tamaño del lienzo" hidden></div>
+              </div>
+              <button class="canvas-format-nav__style" id="canvasBold" type="button" aria-label="Negrita" aria-pressed="false"><strong>B</strong></button>
+              <button class="canvas-format-nav__style canvas-format-nav__italic" id="canvasItalic" type="button" aria-label="Cursiva" aria-pressed="false">I</button>
+              <div id="canvasTextColorPickerSlot" class="canvas-format-nav__color-picker-slot"></div>
+            </div>
+            <button class="canvas-format-nav-trigger" id="canvasFormatTrigger" type="button" aria-label="Abrir formato" title="Formato" hidden>
+              <span class="material-symbols-outlined" aria-hidden="true">format_color_text</span>
+              <span>Formato</span>
+            </button>
           </nav>
           <div class="app-header__user-tools">
-            <theme-background-picker></theme-background-picker>
             <div class="account-menu">
               <button class="account-avatar" id="accountToggle" type="button" aria-label="Mostrar nombre de usuario" aria-expanded="false" aria-controls="accountPopover">U</button>
               <div class="account-popover" id="accountPopover" role="dialog" aria-labelledby="accountPopoverName" tabindex="-1" hidden>
@@ -143,6 +177,7 @@
           <div class="note-tabbar__content">
             <button class="icon-button icon-button--small tab-scroll" id="scrollTabsLeft" type="button" aria-label="Desplazar pestañas a la izquierda" aria-controls="notesList" title="Pestañas anteriores" hidden>
               <span class="material-symbols-outlined" aria-hidden="true">arrow_left</span>
+              <span class="floating-label" role="tooltip">Pestañas anteriores</span>
             </button>
             <p class="tabs-empty" id="notesEmpty" role="status" hidden></p>
             <nav class="notes-list" id="notesList" role="tablist" aria-label="Pestañas de notas"></nav>
@@ -152,13 +187,14 @@
             </button>
             <button class="icon-button icon-button--small tab-scroll" id="scrollTabsRight" type="button" aria-label="Desplazar pestañas a la derecha" aria-controls="notesList" title="Pestañas siguientes" hidden>
               <span class="material-symbols-outlined" aria-hidden="true">arrow_right</span>
+              <span class="floating-label" role="tooltip">Pestañas siguientes</span>
             </button>
             <div class="tab-history-controls" role="group" aria-label="Historial de edición">
-              <button class="icon-button tab-history" id="undoNote" type="button" aria-label="Deshacer" disabled>
+              <button class="icon-button tab-history" id="undoNote" type="button" aria-label="Deshacer" title="Deshacer" disabled>
                 <span class="material-symbols-outlined" aria-hidden="true">undo</span>
                 <span class="floating-label" role="tooltip">Deshacer</span>
               </button>
-              <button class="icon-button tab-history" id="redoNote" type="button" aria-label="Rehacer" disabled>
+              <button class="icon-button tab-history" id="redoNote" type="button" aria-label="Rehacer" title="Rehacer" disabled>
                 <span class="material-symbols-outlined" aria-hidden="true">redo</span>
                 <span class="floating-label" role="tooltip">Rehacer</span>
               </button>
@@ -167,18 +203,6 @@
         </div>
       </div>
       <section class="workspace" id="workspace" aria-label="Lienzo de escritura">
-        <div class="note-find" id="noteFindPanel" role="search" aria-label="Buscar en la nota" hidden>
-          <label class="sr-only" for="noteFindInput">Buscar en la nota</label>
-          <input id="noteFindInput" type="search" placeholder="Buscar" autocomplete="off" spellcheck="false" />
-          <span class="note-find__count" id="noteFindCount" role="status" aria-live="polite"></span>
-          <button class="note-find__button" id="noteFindPrevious" type="button" aria-label="Coincidencia anterior" title="Coincidencia anterior (Shift+Enter)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
-          </button>
-          <button class="note-find__button" id="noteFindNext" type="button" aria-label="Coincidencia siguiente" title="Coincidencia siguiente (Enter)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-          </button>
-          <button class="note-find__button note-find__close" id="closeNoteFind" type="button" aria-label="Cerrar búsqueda" title="Cerrar (Escape)">×</button>
-        </div>
         <div class="empty-state" id="emptyState">
           <div class="empty-state__icon" aria-hidden="true">✎</div>
           <h1>Un espacio para tus ideas</h1>
@@ -206,16 +230,30 @@
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
                 <span class="floating-label" role="tooltip">Buscar en la nota</span>
               </button>
-              <button class="icon-button action-icon-button" id="shareNote" type="button" aria-label="Compartir" hidden>
+              <button class="icon-button action-icon-button" id="shareNote" type="button" aria-label="Compartir" title="Compartir" hidden>
                 <svg class="material-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a3.1 3.1 0 0 0 0-1.39l7.05-4.11A3 3 0 1 0 15 5c0 .24.03.47.08.69L8.03 9.8a3 3 0 1 0 0 4.4l7.12 4.16A3 3 0 1 0 18 16.08z"/></svg>
                 <span class="floating-label" role="tooltip">Compartir</span>
               </button>
-              <button class="icon-button action-icon-button action-icon-button--danger" id="deleteNote" type="button" aria-label="Eliminar" hidden>
+              <button class="icon-button action-icon-button action-icon-button--danger" id="deleteNote" type="button" aria-label="Eliminar" title="Eliminar" hidden>
                 <svg class="material-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>
                 <span class="floating-label" role="tooltip">Eliminar</span>
               </button>
               <button class="button button--quiet button--danger" id="leaveSharedNote" type="button" hidden>Dejar de ver</button>
             </div>
+          </div>
+          <div class="note-find" id="noteFindPanel" role="search" aria-label="Buscar en la nota" hidden>
+            <label class="sr-only" for="noteFindInput">Buscar en la nota</label>
+            <input id="noteFindInput" type="search" placeholder="Buscar" autocomplete="off" spellcheck="false" />
+            <span class="note-find__count" id="noteFindCount" role="status" aria-live="polite"></span>
+            <button class="note-find__button" id="noteFindPrevious" type="button" aria-label="Coincidencia anterior" title="Coincidencia anterior (Shift+Enter)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
+            </button>
+            <button class="note-find__button" id="noteFindNext" type="button" aria-label="Coincidencia siguiente" title="Coincidencia siguiente (Enter)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <button class="note-find__button note-find__close" id="closeNoteFind" type="button" aria-label="Cerrar búsqueda" title="Cerrar (Escape)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+            </button>
           </div>
           <div class="developer-toolbar" id="developerToolbar" hidden>
             <label id="developerLanguageSelectLabel" for="developerLanguageSelectButton">Lenguaje</label>
@@ -266,9 +304,79 @@
       <p class="global-status" id="globalStatus" role="status" aria-live="polite"></p>
     </main>
 
+    <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" hidden></div>
+    <aside class="mobile-drawer" id="mobileDrawer" aria-label="Menú principal" hidden>
+      <div class="mobile-drawer__header">
+        <img src="assets/icons/logoapp.svg" alt="" aria-hidden="true" />
+        <div>
+          <strong id="mobileDrawerProfileName">Usuario</strong>
+          <span>Notas</span>
+        </div>
+        <button class="mobile-drawer__close" id="mobileDrawerClose" type="button" aria-label="Cerrar menú">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <nav class="mobile-drawer__nav" aria-label="Secciones">
+        <button type="button" data-mobile-section="editor">
+          <span class="material-symbols-outlined" aria-hidden="true">draw</span>
+          <span>Lienzo</span>
+        </button>
+        <button type="button" data-mobile-section="my-notes">
+          <span class="material-symbols-outlined" aria-hidden="true">sticky_note_2</span>
+          <span>Mis notas</span>
+        </button>
+        <button type="button" data-mobile-section="shared">
+          <span class="material-symbols-outlined" aria-hidden="true">folder_shared</span>
+          <span>Compartidas</span>
+        </button>
+        <button type="button" id="mobileSettings">
+          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+          <span>Ajustes</span>
+        </button>
+      </nav>
+      <button class="mobile-drawer__signout" id="mobileSignOut" type="button">
+        <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+        <span>Cerrar sesión</span>
+      </button>
+    </aside>
+
+    <nav class="mobile-tabbar" id="mobileTabbar" aria-label="Navegación principal móvil" hidden>
+      <button type="button" data-mobile-tab="editor" aria-label="Lienzo">
+        <span class="material-symbols-outlined" aria-hidden="true">draw</span>
+        <span>Lienzo</span>
+      </button>
+      <button type="button" data-mobile-tab="my-notes" aria-label="Mis notas">
+        <span class="material-symbols-outlined" aria-hidden="true">sticky_note_2</span>
+        <span>Mis notas</span>
+      </button>
+      <button type="button" data-mobile-tab="shared" aria-label="Compartidas">
+        <span class="material-symbols-outlined" aria-hidden="true">folder_shared</span>
+        <span>Compartidas</span>
+      </button>
+      <button type="button" id="mobileFormatTab" aria-label="Formato">
+        <span class="material-symbols-outlined" aria-hidden="true">format_color_text</span>
+        <span>Formato</span>
+      </button>
+    </nav>
+
+    <div class="mobile-settings-sheet-backdrop" id="mobileSettingsBackdrop" hidden></div>
+    <section class="mobile-settings-sheet" id="mobileSettingsSheet" aria-label="Ajustes" hidden>
+      <div class="mobile-settings-sheet__handle"></div>
+      <h2>Ajustes</h2>
+      <button type="button" id="mobileDeveloperModeSetting">
+        <span>Modo desarrollador</span>
+        <span id="mobileDeveloperModeState">Desactivado</span>
+      </button>
+      <button type="button" id="mobileImportSetting">Importar archivo TXT</button>
+      <button type="button" id="mobileUpdatesSetting">Buscar actualizaciones</button>
+      <small id="mobileUpdateStatus" role="status" aria-live="polite"></small>
+    </section>
+
     <dialog class="share-dialog" id="shareDialog">
       <form method="dialog" class="dialog-close-form">
-        <button class="icon-button" aria-label="Cerrar" value="cancel">×</button>
+        <button class="icon-button" aria-label="Cerrar" value="cancel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
       </form>
       <h2>Compartir nota</h2>
       <p>Elige un usuario y define qué podrá hacer con esta nota.</p>
@@ -350,7 +458,6 @@
           <div class="format-toolbar__group" role="group" aria-label="Estilo">
             <button class="format-toolbar__button" type="button" data-format-command="bold" aria-label="Negrita" aria-pressed="false" title="Negrita"><strong>N</strong></button>
             <button class="format-toolbar__button format-toolbar__button--italic" type="button" data-format-command="italic" aria-label="Cursiva" aria-pressed="false" title="Cursiva">C</button>
-            <button class="format-toolbar__button format-toolbar__button--underline" type="button" data-format-command="underline" aria-label="Subrayado" aria-pressed="false" title="Subrayado">S</button>
           </div>
         </div>
         <div class="format-toolbar__field" id="formatColorField">
