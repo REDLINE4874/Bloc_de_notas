@@ -79,6 +79,34 @@ Set-Location ..
 
 La configuración de `src-tauri/tauri.conf.json` usa directamente `../frontend` como contenido web y empaqueta los iconos de `src-tauri/icons/`. Al iniciar, Tauri también asigna explícitamente `src-tauri/icons/icon.png` a la ventana nativa y a la barra de tareas. Actualiza esos iconos cuando cambie el logo de la aplicación.
 
+## Actualizaciones de escritorio
+
+La aplicación busca actualizaciones al abrirse y también ofrece **Buscar actualizaciones** en Ajustes. Cuando encuentra una versión nueva, muestra una confirmación antes de descargarla e instalarla.
+
+El updater está configurado para consultar:
+
+```text
+https://github.com/REDLINE4874/Bloc_de_notas/releases/latest/download/latest.json
+```
+
+Antes de publicar una versión:
+
+1. Actualiza la versión de `src-tauri/tauri.conf.json` y compila.
+2. Firma los artefactos usando la clave privada generada para el updater.
+3. Publica `latest.json` y los artefactos firmados como assets del release de GitHub.
+4. No publiques ni confirmes en Git la clave privada ni su contraseña.
+
+En PowerShell, una compilación firmada puede iniciarse con las rutas de la clave y contraseña almacenadas fuera del repositorio:
+
+```powershell
+$env:TAURI_SIGNING_PRIVATE_KEY_PATH = "C:\Users\Fireb\.copilot\session-state\33fa3704-dc4c-4cf7-868e-8f34819d7a29\files\tauri-updater.key"
+$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = Get-Content "C:\Users\Fireb\.copilot\session-state\33fa3704-dc4c-4cf7-868e-8f34819d7a29\files\tauri-updater-password.txt" -Raw
+Set-Location "C:\Users\Fireb\Videos\REPOSITORIOS\REPOS PERSONAL\Bloc_de_notas\src-tauri"
+cargo tauri build
+```
+
+Tauri genera los artefactos updater y sus firmas cuando `bundle.createUpdaterArtifacts` está habilitado. El archivo `latest.json` y los artefactos correspondientes deben subirse al mismo release cuyo URL usa `plugins.updater.endpoints`.
+
 ## Supabase
 
 Notas conserva la URL y la clave pública `anon` configuradas en `frontend/src/js/auth/supabase-config.js`. La aplicación comparte con Manual el proyecto, las cuentas, las tablas, las notas compartidas y las políticas RLS; la sesión local de una app no se transfiere automáticamente a la otra. No reemplaces la clave por una clave `service_role`.

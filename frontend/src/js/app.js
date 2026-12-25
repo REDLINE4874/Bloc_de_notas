@@ -8,6 +8,45 @@ confirmDialog.addEventListener("click", (event) => {
   if (event.target === confirmDialog) finishConfirmation(false);
 });
 
+async function installAvailableUpdate() {
+  await window.__TAURI__.core.invoke("install_update");
+}
+
+async function checkForUpdates({ showNoUpdate = true } = {}) {
+  const updateStatus = document.getElementById("updateStatus");
+  if (!window.__TAURI__?.core) {
+    if (showNoUpdate) updateStatus.textContent = "Las actualizaciones solo están disponibles en la aplicación de escritorio.";
+    return;
+  }
+
+  updateStatus.textContent = "Buscando actualizaciones...";
+  try {
+    const update = await window.__TAURI__.core.invoke("check_for_update");
+    if (!update) {
+      updateStatus.textContent = showNoUpdate ? "Ya tienes la versión más reciente." : "";
+      return;
+    }
+
+    updateStatus.textContent = `Hay disponible la versión ${update.version}.`;
+    const confirmed = await requestConfirmation({
+      title: "Actualización disponible",
+      message: `Hay disponible la versión ${update.version}. ¿Quieres descargarla e instalarla ahora?${update.body ? `\n\n${update.body}` : ""}`,
+      confirmLabel: "Actualizar",
+    });
+    if (!confirmed) return;
+
+    updateStatus.textContent = "Descargando e instalando la actualización...";
+    await installAvailableUpdate();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    updateStatus.textContent = `No se pudo comprobar la actualización: ${message}`;
+  }
+}
+
+document.getElementById("checkForUpdates").addEventListener("click", () => {
+  checkForUpdates();
+});
+
 initializeShareSelect("developerLanguageSelect", "JavaScript", DEVELOPER_LANGUAGE_OPTIONS, () => {
   developerLanguageSelect.dispatchEvent(new Event("change", { bubbles: true }));
 });
@@ -28,6 +67,10 @@ developerModeToggle.addEventListener("change", () => {
     setGlobalStatus(`No se pudo guardar el ajuste del modo desarrollador: ${error.message}`, true);
   }
 });
+
+if (window.__TAURI__?.core) {
+  window.setTimeout(() => checkForUpdates({ showNoUpdate: false }), 1500);
+}
 
 if (!supabaseReady) {
   authScreen.hidden = false;
