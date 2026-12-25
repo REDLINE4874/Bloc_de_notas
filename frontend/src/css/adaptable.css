@@ -159,6 +159,10 @@
 
 @media (max-width: 600px) {
   body { overflow: hidden; }
+  .notes-library-list {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
   .note-find {
     position: relative;
     z-index: 8;

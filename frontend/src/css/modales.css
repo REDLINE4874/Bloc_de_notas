@@ -96,7 +96,10 @@
 .dialog-close-form .icon-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; }
 .share-dialog h2 { margin: 4px 0 6px; font-size: 21px; letter-spacing: -.03em; }
 .share-dialog > p { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }
-.notes-library-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); align-content: start; gap: 12px; }
+.notes-library-list { display: grid; min-height: 0; flex: 1 1 auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); align-content: start; gap: 12px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--muted-strong) transparent; scrollbar-width: thin; }
+.notes-library-list::-webkit-scrollbar { width: 8px; }
+.notes-library-list::-webkit-scrollbar-track { background: transparent; }
+.notes-library-list::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: var(--muted-strong); background-clip: padding-box; }
 .notes-library-item { display: flex; min-width: 0; align-items: center; gap: 5px; border: 0; padding: 6px 7px 6px 14px; background: var(--surface); color: var(--text); }
 .notes-library-item:hover { background: var(--hover); }
 .notes-library-item__open { display: grid; min-width: 0; flex: 1; gap: 3px; border: 0; padding: 7px 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
