@@ -551,7 +551,15 @@ if (!supabaseReady) {
     return handleSession(data?.session);
   });
 
-  if ("serviceWorker" in navigator && window.isSecureContext) {
+  const isTauriRuntime = Boolean(
+    window.__TAURI__
+    || window.__TAURI_INTERNALS__
+    || window.location.protocol === "tauri:"
+    || window.location.hostname === "tauri.localhost"
+    || window.location.hostname.endsWith(".tauri.localhost")
+  );
+
+  if (!isTauriRuntime && "serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" })
         .then((registration) => registration.update())
