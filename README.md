@@ -132,6 +132,7 @@ git push origin v0.1.0
 
 La acción crea la Release con los instaladores de Windows configurados en Tauri y genera las notas de publicación. Usa el `GITHUB_TOKEN` integrado de Actions con permiso de escritura sobre Releases; no requiere agregar secretos.
 
+# empaquetacion de app
 
 importante cargar las key al compilar si marcar un error de que no encontro llaves
 $key = Get-Content "C:\Users\Fireb\.copilot\session-state\33fa3704-dc4c-4cf7-868e-8f34819d7a29\files\tauri-updater.key" -Raw
