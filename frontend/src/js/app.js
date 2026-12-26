@@ -245,6 +245,7 @@ if (!supabaseReady) {
         selection.removeAllRanges();
         selection.addRange(range);
         saveEditorSelection();
+        syncNoteWideFormattingToTypedText();
         noteContent.dispatchEvent(new Event("input", { bubbles: true }));
         return;
       }
@@ -262,6 +263,7 @@ if (!supabaseReady) {
     selection.removeAllRanges();
     selection.addRange(range);
     saveEditorSelection();
+    syncNoteWideFormattingToTypedText();
     noteContent.dispatchEvent(new Event("input", { bubbles: true }));
   });
   noteContent.addEventListener("input", (event) => {

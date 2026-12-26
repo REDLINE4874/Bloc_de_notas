@@ -177,7 +177,13 @@ function closeTextColorPalette(restoreFocus = false) {
 }
 
 function openTextColorPalette(event) {
-  const range = getEditorSelectionRange();
+  const activeRange = getEditorSelectionRange();
+  if (activeRange && !activeRange.collapsed) savedEditorSelection = activeRange.cloneRange();
+  const range = activeRange || (savedEditorSelection
+    && noteContent.contains(savedEditorSelection.startContainer)
+    && noteContent.contains(savedEditorSelection.endContainer)
+    ? savedEditorSelection
+    : null);
   noteWideFormatMode = !(range && !range.collapsed);
   if (!textColorPalette.hidden) {
     closeTextColorPalette();
@@ -195,6 +201,11 @@ function openTextColorPalette(event) {
 function selectTextColor(color) {
   applyInlineStyle("color", color);
   closeTextColorPalette(true);
+  finishFormatSheetIfOpen();
+}
+
+function finishFormatSheetIfOpen() {
+  if (fontSizeDialog.open && !selectionToolbarMode) closeFormatDialog(true);
 }
 
 function navigateTextColorGrid(event) {
@@ -311,7 +322,7 @@ function restoreEditorSelection(range = savedEditorSelection) {
   if (!range
     || !noteContent.contains(range.startContainer)
     || !noteContent.contains(range.endContainer)) return;
-  if (!fontSizeDialog.open) noteContent.focus();
+  if (!fontSizeDialog.open) noteContent.focus({ preventScroll: true });
   const selection = window.getSelection();
   selection.removeAllRanges();
   selection.addRange(range.cloneRange());
@@ -1096,30 +1107,49 @@ if (!("focusGroup" in HTMLElement.prototype)) {
 
 textColorPickerTrigger.addEventListener("click", openTextColorPalette);
 const canvasTextColorPickerSlot = document.getElementById("canvasTextColorPickerSlot");
+const canvasFormatControls = Array.from(document.querySelectorAll(".canvas-format-control"));
+const canvasFormatTrigger = document.getElementById("canvasFormatTrigger");
+
+function syncCanvasFormatNavLayout() {
+  if (!canvasFormatControls.length || !canvasFormatTrigger) return;
+  const shouldCollapse = window.innerWidth <= 600;
+  canvasFormatControls.forEach((control) => control.classList.toggle("is-collapsed", shouldCollapse));
+  canvasFormatTrigger.classList.toggle("is-collapsed", shouldCollapse);
+}
+
+syncCanvasFormatNavLayout();
+window.addEventListener("resize", syncCanvasFormatNavLayout);
+window.addEventListener("orientationchange", syncCanvasFormatNavLayout);
 
 function syncCanvasTextColorPicker() {
   if (!textColorPicker || !canvasTextColorPickerSlot || !formatColorField) return;
   if (fontSizeDialog.open) {
     formatColorField.append(textColorPicker);
-  } else if (window.innerWidth > 1180) {
+  } else if (window.innerWidth > 600) {
     canvasTextColorPickerSlot.append(textColorPicker);
     textColorPicker.classList.add("canvas-format-nav__color-picker");
   } else {
     formatColorField.append(textColorPicker);
+    textColorPicker.classList.remove("canvas-format-nav__color-picker");
   }
 }
+
 syncCanvasTextColorPicker();
 window.addEventListener("resize", syncCanvasTextColorPicker);
 fontSizeDialog.append(textColorPalette);
 window.requestAnimationFrame(() => {
   if (textColorPalette.parentElement !== fontSizeDialog) fontSizeDialog.append(textColorPalette);
 });
+
 resetTextColor.addEventListener("pointerdown", (event) => event.preventDefault());
 resetTextColor.addEventListener("click", () => selectTextColor(""));
 themeColorGrid.addEventListener("keydown", navigateTextColorGrid);
 standardColorGrid.addEventListener("keydown", navigateTextColorGrid);
 textColorInput.addEventListener("input", () => applyInlineStyle("color", textColorInput.value));
-textColorInput.addEventListener("change", () => closeTextColorPalette(true));
+textColorInput.addEventListener("change", () => {
+  closeTextColorPalette(true);
+  finishFormatSheetIfOpen();
+});
 textColorPalette.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   event.preventDefault();
@@ -1144,7 +1174,10 @@ formatToolbar.querySelectorAll("[data-format-command]").forEach((button) => {
     if (range && !range.collapsed) savedEditorSelection = range.cloneRange();
     event.preventDefault();
   });
-  button.addEventListener("click", () => applyToggleFormat(button.dataset.formatCommand));
+  button.addEventListener("click", () => {
+    applyToggleFormat(button.dataset.formatCommand);
+    finishFormatSheetIfOpen();
+  });
 });
 codeBlockActions.addEventListener("change", (event) => {
   const languageSelect = event.target instanceof HTMLSelectElement
@@ -1246,7 +1279,7 @@ function closeFormatDialog(saveChanges, restoreEditorFocus = true) {
   syncCanvasTextColorPicker();
   updateNoteFormatSettings();
   if (restoreEditorFocus && currentNote()) {
-    noteContent.focus();
+    noteContent.focus({ preventScroll: true });
     restoreEditorSelection(savedEditorSelection);
   } else if (restoreEditorFocus) {
     settingsButton.focus();
@@ -1265,15 +1298,13 @@ function dismissSelectionFormatToolbar() {
   if (selectionIsInEditor) selection?.removeAllRanges();
 }
 
-cancelFontSize.addEventListener("click", () => closeFormatDialog(false));
-confirmFontSize.addEventListener("click", () => closeFormatDialog(true));
 fontSizeDialog.addEventListener("click", (event) => {
-  if (!selectionToolbarMode && event.target === fontSizeDialog) closeFormatDialog(false);
+  if (!selectionToolbarMode && event.target === fontSizeDialog) closeFormatDialog(true);
 });
 fontSizeDialog.addEventListener("cancel", (event) => {
   event.preventDefault();
   if (selectionToolbarMode) dismissSelectionFormatToolbar();
-  else closeFormatDialog(false);
+  else closeFormatDialog(true);
 });
 document.addEventListener("selectionchange", () => {
   const range = getEditorSelectionRange();
@@ -1320,7 +1351,9 @@ document.getElementById("canvasFormatTrigger")?.addEventListener("click", () => 
   if (!canEditCurrentNoteContent()) return;
   openFormatDialog(false, false);
 });
-noteContent.addEventListener("input", syncNoteWideFormattingToTypedText);
+noteContent.addEventListener("input", (event) => {
+  if (event.isTrusted) syncNoteWideFormattingToTypedText();
+});
 document.addEventListener("click", (event) => {
   if (settingsMenu.hidden || event.target.closest(".settings-control")) return;
   settingsMenu.hidden = true;
@@ -1333,8 +1366,14 @@ document.addEventListener("keydown", (event) => {
     settingsButton.focus();
   }
 });
-initializeShareSelect("fontFamilySelect", "Predeterminada", NOTE_FONT_FAMILY_OPTIONS, (value) => applyInlineStyle("font-family", value));
-initializeShareSelect("fontSizeSelect", "16", NOTE_FONT_SIZE_OPTIONS, (value) => applyInlineStyle("font-size", value));
+initializeShareSelect("fontFamilySelect", "Predeterminada", NOTE_FONT_FAMILY_OPTIONS, (value) => {
+  applyInlineStyle("font-family", value);
+  finishFormatSheetIfOpen();
+});
+initializeShareSelect("fontSizeSelect", "16", NOTE_FONT_SIZE_OPTIONS, (value) => {
+  applyInlineStyle("font-size", value);
+  finishFormatSheetIfOpen();
+});
 initializeShareSelect("canvasFontFamily", "Predeterminada", NOTE_FONT_FAMILY_OPTIONS, (value) => {
   if (!canEditCurrentNoteContent()) return;
   const range = getEditorSelectionRange();

@@ -130,8 +130,7 @@
               </div>
               <input id="textFileInput" type="file" accept=".txt,text/plain" hidden />
             </div>
-            <div class="canvas-format-nav" id="canvasFormatNav" aria-label="Formato del lienzo" hidden>
-              <div class="share-select canvas-format-nav__family" data-share-select="canvasFontFamily">
+            <div class="share-select canvas-format-control canvas-format-nav__family" data-share-select="canvasFontFamily" aria-label="Formato del lienzo">
                 <input id="canvasFontFamily" type="hidden" value="'Harmonia Sans', 'Segoe UI', system-ui, sans-serif" />
                 <button class="share-select__trigger" id="canvasFontFamilyButton" type="button" aria-label="Fuente del lienzo" aria-haspopup="listbox" aria-expanded="false" aria-controls="canvasFontFamilyOptions">
                   <span id="canvasFontFamilyValue"></span>
@@ -139,7 +138,7 @@
                 </button>
                 <div class="share-select__options" id="canvasFontFamilyOptions" role="listbox" aria-label="Fuente del lienzo" hidden></div>
               </div>
-              <div class="share-select canvas-format-nav__size" data-share-select="canvasFontSize">
+              <div class="share-select canvas-format-control canvas-format-nav__size" data-share-select="canvasFontSize">
                 <input id="canvasFontSize" type="hidden" value="16px" />
                 <button class="share-select__trigger" id="canvasFontSizeButton" type="button" aria-label="Tamaño del lienzo" aria-haspopup="listbox" aria-expanded="false" aria-controls="canvasFontSizeOptions">
                   <span id="canvasFontSizeValue"></span>
@@ -147,10 +146,9 @@
                 </button>
                 <div class="share-select__options" id="canvasFontSizeOptions" role="listbox" aria-label="Tamaño del lienzo" hidden></div>
               </div>
-              <button class="canvas-format-nav__style" id="canvasBold" type="button" aria-label="Negrita" aria-pressed="false"><strong>B</strong></button>
-              <button class="canvas-format-nav__style canvas-format-nav__italic" id="canvasItalic" type="button" aria-label="Cursiva" aria-pressed="false">I</button>
-              <div id="canvasTextColorPickerSlot" class="canvas-format-nav__color-picker-slot"></div>
-            </div>
+            <button class="canvas-format-control canvas-format-nav__style" id="canvasBold" type="button" aria-label="Negrita" aria-pressed="false"><strong>B</strong></button>
+            <button class="canvas-format-control canvas-format-nav__style canvas-format-nav__italic" id="canvasItalic" type="button" aria-label="Cursiva" aria-pressed="false">I</button>
+            <div id="canvasTextColorPickerSlot" class="canvas-format-control canvas-format-nav__color-picker-slot"></div>
             <button class="canvas-format-nav-trigger" id="canvasFormatTrigger" type="button" aria-label="Abrir formato" title="Formato" hidden>
               <span class="material-symbols-outlined" aria-hidden="true">format_color_text</span>
               <span>Formato</span>
@@ -492,10 +490,6 @@
             </div>
           </div>
         </div>
-      </div>
-      <div class="format-dialog__actions">
-        <button class="button button--quiet" id="cancelFontSize" type="button">Cancelar</button>
-        <button class="button button--primary" id="confirmFontSize" type="button">Aplicar</button>
       </div>
     </dialog>
 

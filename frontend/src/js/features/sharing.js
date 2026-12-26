@@ -13,6 +13,23 @@ function positionShareSelectOptions(root) {
   const triggerRect = trigger.getBoundingClientRect();
   const viewportPadding = 8;
   const menuGap = 6;
+  if (root.classList.contains("canvas-format-control")) {
+    const desiredWidth = root.classList.contains("canvas-format-nav__family") ? 190 : 150;
+    const menuWidth = Math.min(desiredWidth, window.innerWidth - triggerRect.left - viewportPadding);
+    const spaceBelow = window.innerHeight - triggerRect.bottom - menuGap - viewportPadding;
+    const spaceAbove = triggerRect.top - menuGap - viewportPadding;
+    const desiredHeight = Math.min(230, window.innerHeight * 0.35, options.scrollHeight);
+    const openAbove = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
+    const renderedWidth = Math.max(triggerRect.width, menuWidth);
+    const alignRight = triggerRect.left + renderedWidth > window.innerWidth - viewportPadding;
+    options.style.left = alignRight ? "auto" : "0px";
+    options.style.right = alignRight ? "0px" : "auto";
+    options.style.width = `${renderedWidth}px`;
+    options.style.maxHeight = `${Math.max(60, Math.min(desiredHeight, openAbove ? spaceAbove : spaceBelow))}px`;
+    options.style.top = openAbove ? "auto" : `${triggerRect.height + menuGap}px`;
+    options.style.bottom = openAbove ? `${triggerRect.height + menuGap}px` : "auto";
+    return;
+  }
   const desiredMenuWidth = root.classList.contains("developer-language-select")
     ? Math.max(triggerRect.width, 190)
     : triggerRect.width;

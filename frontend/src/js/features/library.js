@@ -138,13 +138,9 @@ function updateSectionVisibility() {
   const mobileTabbar = document.getElementById("mobileTabbar");
   const appVisible = !appShell.hidden;
   if (mobileTabbar) mobileTabbar.hidden = window.innerWidth > 600 || !appVisible;
-  document.getElementById("canvasFormatNav").hidden = !isEditor;
+  document.querySelectorAll(".canvas-format-control").forEach((control) => { control.hidden = !isEditor; });
   document.getElementById("canvasFormatTrigger").hidden = !isEditor;
   if (isEditor) {
-    const canvasFormatNav = document.getElementById("canvasFormatNav");
-    canvasFormatNav.classList.remove("is-entering");
-    void canvasFormatNav.offsetWidth;
-    canvasFormatNav.classList.add("is-entering");
     workspace.classList.remove("is-section-entering");
     void workspace.offsetWidth;
     workspace.classList.add("is-section-entering");

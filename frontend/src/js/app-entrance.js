@@ -12,8 +12,8 @@ function prepareAppEntrance(root) {
     && !element.closest(".floating-label, [role='tooltip']")
     && !element.matches("#settingsMenu")
     && !element.closest("#settingsMenu")
-    && !element.matches("#canvasFormatNav")
-    && !element.closest("#canvasFormatNav")
+    && !element.matches(".canvas-format-control")
+    && !element.closest(".canvas-format-control")
   );
 
   elements.forEach((element, index) => {
