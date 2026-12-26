@@ -27,7 +27,7 @@
     grid-template-columns: minmax(0, 1fr) 69px !important;
     align-items: center;
   }
-  .app-header__controls { min-width: 0; overflow: hidden; }
+  .app-header__controls { min-width: 0; overflow: visible; }
   .app-header__user-tools {
     position: relative !important;
     right: auto !important;

@@ -51,7 +51,7 @@
   }
   .app-header__controls {
     min-width: 0;
-    overflow: hidden;
+    overflow: visible;
   }
   .app-header__user-tools {
     position: relative;
