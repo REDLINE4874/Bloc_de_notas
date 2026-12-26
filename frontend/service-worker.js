@@ -1,4 +1,4 @@
-const CACHE_NAME = "notas-standalone-shell-v94";
+const CACHE_NAME = "notas-standalone-shell-v95";
 const CACHE_PREFIX = "notas-standalone-shell-";
 const APP_SHELL = new URL("./", self.location.href).toString();
 const SHELL_FILES = [
@@ -14,6 +14,7 @@ const SHELL_FILES = [
   new URL("./src/css/adaptable.css", self.location.href).toString(),
   new URL("./src/js/core/state.js", self.location.href).toString(),
   new URL("./src/js/core/ui.js", self.location.href).toString(),
+  new URL("./src/js/webview-migration.js", self.location.href).toString(),
   new URL("./src/js/components/theme.js", self.location.href).toString(),
   new URL("./src/js/features/rich-content.js", self.location.href).toString(),
   new URL("./src/js/core/notes-utils.js", self.location.href).toString(),
