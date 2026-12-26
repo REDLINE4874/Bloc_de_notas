@@ -11,6 +11,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
+        "dataDirectory": "webview-v2",
         "title": "Notas",
         "width": 800,
         "height": 600,
