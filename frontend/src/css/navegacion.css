@@ -43,8 +43,8 @@
   z-index: 1;
   display: flex;
   flex: 0 0 auto;
-  height: 28px;
-  min-height: 28px;
+  height: 34px;
+  min-height: 34px;
   align-items: center;
   gap: 3px;
 }
@@ -56,8 +56,8 @@
 .canvas-format-nav__family { width: 150px; }
 .canvas-format-nav__size { width: 54px; }
 .canvas-format-control.share-select .share-select__trigger {
-  height: 28px;
-  min-height: 28px;
+  height: 34px;
+  min-height: 34px;
   border: 0;
   border-radius: 8px;
   padding: 0 9px;
@@ -84,12 +84,11 @@
   box-shadow: 0 10px 24px rgb(0 0 0 / 38%);
 }
 .canvas-format-control.share-select .share-select__options:not([hidden]) { display: grid; }
-.canvas-format-nav__size-button,.canvas-format-nav__style,.canvas-format-nav__color-button { display: grid; width: 28px; height: 28px; place-items: center; border: 0; border-radius: 5px; padding: 0; background: transparent; color: inherit; font-size: 13px; cursor: pointer; }
+.canvas-format-nav__size-button,.canvas-format-nav__style,.canvas-format-nav__color-button { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 5px; padding: 0; background: transparent; color: inherit; font-size: 13px; cursor: pointer; }
 .canvas-format-nav__size-button:hover,.canvas-format-nav__style:hover,.canvas-format-nav__color-button:hover,.canvas-format-nav__style[aria-pressed="true"] { background: rgb(255 255 255 / 14%); }
-.canvas-format-nav__italic { font-family: Georgia, serif; font-style: italic; }
 .canvas-format-nav__underline { text-decoration: underline; }
 .canvas-format-nav__color-button svg { width: 17px; height: 17px; fill: currentColor; }
-.canvas-format-nav__style { height: 28px; }
+.canvas-format-nav__style { height: 34px; }
 .canvas-format-nav__color { position: relative; display: grid; width: 28px; height: 28px; place-items: center; border-radius: 5px; overflow: visible; color: inherit; cursor: pointer; }
 .canvas-format-nav__color:hover { background: rgb(255 255 255 / 14%); }
 .canvas-format-nav__color input { position: absolute; inset: 0; width: 28px; height: 28px; border: 0; padding: 0; opacity: 0; cursor: pointer; }
@@ -104,8 +103,8 @@
 .mobile-tabbar { display: none; }
 .canvas-format-nav__color-picker .format-color-picker__trigger {
   min-width: 34px;
-  min-height: 28px;
-  height: 28px;
+  min-height: 34px;
+  height: 34px;
   border-radius: 5px;
   padding: 1px 4px;
   color: inherit;
@@ -139,13 +138,17 @@
 .canvas-format-nav-trigger.is-collapsed:not([hidden]) { display: flex; }
 .canvas-format-nav-trigger .material-symbols-outlined { font-size: 20px; }
 .canvas-format-nav__color-picker .format-color-picker__current { width: 16px; height: 3px; }
+.format-color-picker--highlight .format-color-picker__trigger { min-width: 34px; min-height: 34px; height: 34px; gap: 3px; padding: 0 4px; }
+.format-color-picker--highlight .format-color-picker__trigger #highlightColorCurrentSwatch { position: relative; display: inline-block; color: inherit; font-size: 19px; line-height: 1; }
+.format-color-picker--highlight .format-color-picker__trigger #highlightColorCurrentSwatch::after { position: absolute; right: 1px; bottom: -4px; left: 1px; height: 3px; border-radius: 1px; background: var(--current-color, transparent); content: ""; }
+.canvas-format-nav__color-picker.format-color-picker--highlight .format-color-picker__trigger { min-height: 34px; height: 34px; }
 .app-header__controls { min-width: max-content; flex: 1; flex-wrap: nowrap; justify-content: flex-start; gap: 9px; }
 .app-header__user-tools { flex: 0 0 auto; gap: 9px; }
 .icon-button { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 12px; background: transparent; color: var(--text-soft); cursor: pointer; }
 .icon-button:hover { background: var(--hover); }
 .icon-button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 .material-symbols-outlined { display: inline-block; font-family: "Material Symbols Outlined"; font-size-adjust: none; font-size: 24px; font-style: normal; font-weight: 400; font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }
-.icon-button--small { width: 32px; height: 32px; }
+.icon-button--small { width: 34px; height: 34px; }
 .account-menu .icon-button--small svg.material-icon { width: 22px; height: 22px; }
 .section-icon-button,.action-icon-button,.sign-out-button,.tab-create,.tab-history { position: relative; }
 .section-icon-button { display: flex; width: auto; min-width: 0; height: 34px; align-items: center; justify-content: flex-start; gap: 7px; border-radius: 10px; padding: 0 9px; }
@@ -280,7 +283,7 @@
 .my-notes-button svg { width: 28px; height: 28px; }
 .shared-notes-count { display: grid; min-width: 22px; min-height: 22px; place-items: center; border-radius: 999px; padding-inline: 5px; background: var(--surface); color: var(--muted-strong); font-size: 12px; }
 .account-menu { position: relative; min-width: 0; gap: 7px; }
-.account-avatar { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 50%; padding: 0; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 650; cursor: pointer; }
+.account-avatar { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 50%; padding: 0; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 650; cursor: pointer; }
 .account-avatar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .account-popover { position: absolute; z-index: 10; top: calc(100% + 8px); right: 0; min-width: 140px; max-width: min(220px, calc(100vw - 24px)); border-radius: 12px; padding: 10px 13px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-size: 12px; overflow-wrap: anywhere; }
 .account-popover:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

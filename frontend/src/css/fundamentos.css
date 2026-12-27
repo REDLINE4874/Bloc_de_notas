@@ -134,11 +134,13 @@
 }
 
 * { box-sizing: border-box; }
+html { overflow-x: clip; }
 ::selection { background: var(--text-selection); color: var(--text-selection-color, inherit); }
 body {
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
+  overflow-x: clip;
   margin: 0;
   background: var(--page);
   color: var(--text);

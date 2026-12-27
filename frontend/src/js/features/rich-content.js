@@ -204,6 +204,8 @@ function sanitizeNoteContent(html) {
       }
       const fontFamily = node.tagName === "SPAN" ? node.style.fontFamily : "";
       const fontSize = node.tagName === "SPAN" ? node.style.fontSize : "";
+      const fontStyle = node.tagName === "SPAN" ? node.style.fontStyle : "";
+      const backgroundColor = node.tagName === "SPAN" ? node.style.backgroundColor : "";
       const textColor = node.tagName === "SPAN" ? node.style.color : "";
       const noteFormat = node.tagName === "SPAN" && node.dataset.noteFormat === "true";
       const isPlainText = node.tagName === "SPAN" && node.getAttribute("data-language") === "plain";
@@ -228,6 +230,11 @@ function sanitizeNoteContent(html) {
       }
       if (/^(?:[8-9]|[1-6]\d|7[0-2])px$/.test(fontSize)) {
         node.style.fontSize = `${Math.max(12, Number.parseInt(fontSize, 10))}px`;
+      }
+      if (["normal", "italic"].includes(fontStyle)) node.style.fontStyle = fontStyle;
+      if (/^#[0-9a-f]{6}$/i.test(backgroundColor)
+        || /^rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)$/i.test(backgroundColor)) {
+        node.style.backgroundColor = backgroundColor;
       }
       if (/^#[0-9a-f]{6}$/i.test(textColor)
         || /^rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)$/i.test(textColor)) {

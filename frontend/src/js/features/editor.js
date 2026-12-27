@@ -57,6 +57,16 @@ function resetNoteHistory(noteId) {
   updateNoteHistoryButtons();
 }
 
+function ensureNoteHistory(noteId) {
+  const snapshot = getNoteHistorySnapshot();
+  const entry = noteHistoryById.get(noteId);
+  if (!entry || !snapshotsMatch(entry.baseline, snapshot)) {
+    resetNoteHistory(noteId);
+    return;
+  }
+  updateNoteHistoryButtons();
+}
+
 function updateNoteHistoryButtons() {
   const editable = Boolean(currentNote() && canEditNote(currentNote()));
   const entry = noteHistoryById.get(activeNoteId);
@@ -98,6 +108,8 @@ function applyNoteHistorySnapshot(snapshot) {
   applyingNoteHistory = true;
   noteTitle.value = snapshot.title;
   noteContent.innerHTML = sanitizeNoteContent(snapshot.content);
+  const entry = noteHistoryById.get(activeNoteId);
+  if (entry) entry.baseline = getNoteHistorySnapshot();
   updateNoteFormatSettings();
   saveEditorSelection();
   applyingNoteHistory = false;
@@ -169,7 +181,7 @@ function renderEditor() {
   developerToolbar.hidden = !isDeveloperNote;
   setShareSelectValue("developerLanguageSelect", getDeveloperLanguage(note.code_language));
   document.getElementById("developerLanguageSelectButton").disabled = !editable;
-  resetNoteHistory(note.id);
+  ensureNoteHistory(note.id);
   updateNoteHistoryButtons();
   noteTitle.disabled = !editable;
   noteContent.contentEditable = String(editable);
@@ -214,26 +226,6 @@ function runNoteHistoryCommand(command, button) {
     button.focus();
     return;
   }
-
-  const focusedElement = document.activeElement;
-  const editTarget = focusedElement === noteTitle || focusedElement === noteContent
-    ? focusedElement
-    : lastEditorInput;
-  if (editTarget === noteTitle && noteTitle.disabled) return;
-  if (editTarget === noteContent && noteContent.getAttribute("contenteditable") !== "true") return;
-
-  const returnFocusToButton = focusedElement === button;
-  editTarget.focus();
-  if (editTarget === noteContent) restoreEditorSelection();
-  else if (savedTitleSelection) {
-    noteTitle.setSelectionRange(
-      savedTitleSelection.start,
-      savedTitleSelection.end,
-      savedTitleSelection.direction,
-    );
-  }
-  document.execCommand(command);
-  if (returnFocusToButton) button.focus();
 }
 
 function updateListPreview(noteId, title, content, updatedAt, developerMode, codeLanguage) {

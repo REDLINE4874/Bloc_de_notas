@@ -53,17 +53,13 @@
 
 .saved-content-reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 15ms ease,
-    transform 15ms cubic-bezier(.2, .75, .25, 1);
+  transition: opacity 15ms ease;
   transition-delay: 0ms;
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 
 .saved-content-reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
 }
 
 .workspace.is-section-entering {

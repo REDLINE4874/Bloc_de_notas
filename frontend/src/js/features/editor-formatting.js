@@ -15,6 +15,16 @@ const resetTextColor = document.getElementById("resetTextColor");
 const textColorPicker = document.getElementById("textColorPicker");
 const textColorPickerTrigger = document.getElementById("textColorPickerTrigger");
 const textColorPalette = document.getElementById("textColorPalette");
+const highlightColorPicker = document.getElementById("highlightColorPicker");
+const highlightColorPickerTrigger = document.getElementById("highlightColorPickerTrigger");
+const highlightColorPalette = document.getElementById("highlightColorPalette");
+const highlightColorInput = document.getElementById("highlightColorInput");
+const resetHighlightColor = document.getElementById("resetHighlightColor");
+const highlightThemeColorGrid = document.getElementById("highlightThemeColorGrid");
+const highlightStandardColorGrid = document.getElementById("highlightStandardColorGrid");
+const highlightColorCurrentSwatch = document.getElementById("highlightColorCurrentSwatch");
+const formatHighlightField = document.getElementById("formatHighlightField");
+const formatHighlightPickerSlot = document.getElementById("formatHighlightPickerSlot");
 const textColorCurrentSwatch = document.getElementById("textColorCurrentSwatch");
 const themeColorGrid = document.getElementById("themeColorGrid");
 const standardColorGrid = document.getElementById("standardColorGrid");
@@ -94,7 +104,7 @@ function mixHexColors(source, target, amount) {
   return `#${mixed.join("")}`.toUpperCase();
 }
 
-function createTextColorGrid(grid, rows) {
+function createTextColorGrid(grid, rows, onSelect = selectTextColor) {
   grid.replaceChildren();
   rows.forEach((colors) => {
     const row = document.createElement("div");
@@ -110,7 +120,7 @@ function createTextColorGrid(grid, rows) {
       swatch.dataset.color = value;
       swatch.style.setProperty("--swatch-color", value);
       swatch.addEventListener("pointerdown", (event) => event.preventDefault());
-      swatch.addEventListener("click", () => selectTextColor(value));
+      swatch.addEventListener("click", () => onSelect(value));
       row.append(swatch);
     });
     grid.append(row);
@@ -141,32 +151,52 @@ function getExplicitTextColor(range) {
   return "";
 }
 
-function positionTextColorPalette() {
-  if (textColorPalette.hidden) return;
-  textColorPalette.style.removeProperty("max-height");
+function getExplicitTextBackgroundColor(range) {
+  if (!range) return "";
+  let element = range.startContainer instanceof Element
+    ? range.startContainer
+    : range.startContainer.parentElement;
+  while (element && element !== noteContent) {
+    if (element instanceof HTMLElement && element.style.backgroundColor) return element.style.backgroundColor;
+    element = element.parentElement;
+  }
+  return "";
+}
+
+function positionColorPalette(palette, trigger) {
+  if (palette.hidden) return;
+  palette.style.removeProperty("max-height");
   const viewport = window.visualViewport;
   const viewportLeft = viewport?.offsetLeft || 0;
   const viewportTop = viewport?.offsetTop || 0;
   const viewportWidth = viewport?.width || window.innerWidth;
   const viewportHeight = viewport?.height || window.innerHeight;
-  const triggerRect = textColorPickerTrigger.getBoundingClientRect();
+  const triggerRect = trigger.getBoundingClientRect();
   const edge = 8;
   const gap = 6;
   const paletteWidth = Math.min(350, viewportWidth - edge * 2);
-  textColorPalette.style.width = `${paletteWidth}px`;
-  textColorPalette.style.maxWidth = `${paletteWidth}px`;
-  const paletteHeight = textColorPalette.scrollHeight;
+  palette.style.width = `${paletteWidth}px`;
+  palette.style.maxWidth = `${paletteWidth}px`;
+  const paletteHeight = palette.scrollHeight;
   const below = viewportTop + viewportHeight - triggerRect.bottom - gap - edge;
   const above = triggerRect.top - viewportTop - gap - edge;
   const openAbove = below < paletteHeight && above > below;
   const height = Math.max(0, Math.min(paletteHeight, openAbove ? above : below, viewportHeight - edge * 2));
   const preferredLeft = triggerRect.right - paletteWidth;
   const left = Math.max(viewportLeft + edge, Math.min(preferredLeft, viewportLeft + viewportWidth - paletteWidth - edge));
-  textColorPalette.style.left = `${left}px`;
-  textColorPalette.style.maxHeight = `${height}px`;
-  textColorPalette.style.top = `${openAbove
+  palette.style.left = `${left}px`;
+  palette.style.maxHeight = `${height}px`;
+  palette.style.top = `${openAbove
     ? Math.max(viewportTop + edge, triggerRect.top - height - gap)
     : Math.min(triggerRect.bottom + gap, viewportTop + viewportHeight - height - edge)}px`;
+}
+
+function positionTextColorPalette() {
+  positionColorPalette(textColorPalette, textColorPickerTrigger);
+}
+
+function positionHighlightColorPalette() {
+  positionColorPalette(highlightColorPalette, highlightColorPickerTrigger);
 }
 
 function closeTextColorPalette(restoreFocus = false) {
@@ -176,7 +206,18 @@ function closeTextColorPalette(restoreFocus = false) {
   if (restoreFocus) textColorPickerTrigger.focus();
 }
 
+function syncTextColorPaletteContainer() {
+  const parent = fontSizeDialog.open ? fontSizeDialog : document.body;
+  if (textColorPalette.parentElement !== parent) parent.append(textColorPalette);
+}
+
+function syncHighlightColorPaletteContainer() {
+  const parent = fontSizeDialog.open ? fontSizeDialog : document.body;
+  if (highlightColorPalette.parentElement !== parent) parent.append(highlightColorPalette);
+}
+
 function openTextColorPalette(event) {
+  syncTextColorPaletteContainer();
   const activeRange = getEditorSelectionRange();
   if (activeRange && !activeRange.collapsed) savedEditorSelection = activeRange.cloneRange();
   const range = activeRange || (savedEditorSelection
@@ -201,6 +242,42 @@ function openTextColorPalette(event) {
 function selectTextColor(color) {
   applyInlineStyle("color", color);
   closeTextColorPalette(true);
+  finishFormatSheetIfOpen();
+}
+
+function openHighlightColorPalette(event) {
+  syncHighlightColorPaletteContainer();
+  const activeRange = getEditorSelectionRange();
+  if (activeRange && !activeRange.collapsed) savedEditorSelection = activeRange.cloneRange();
+  const range = activeRange || (savedEditorSelection
+    && noteContent.contains(savedEditorSelection.startContainer)
+    && noteContent.contains(savedEditorSelection.endContainer)
+    ? savedEditorSelection
+    : null);
+  noteWideFormatMode = !(range && !range.collapsed);
+  if (!highlightColorPalette.hidden) {
+    closeHighlightColorPalette();
+    return;
+  }
+  document.querySelectorAll("[data-share-select].is-open").forEach((root) => closeShareSelect(root));
+  highlightColorPalette.hidden = false;
+  highlightColorPickerTrigger.setAttribute("aria-expanded", "true");
+  highlightColorPalette.style.width = "350px";
+  positionHighlightColorPalette();
+  if (event.detail === 0) resetHighlightColor.focus();
+  requestAnimationFrame(positionHighlightColorPalette);
+}
+
+function closeHighlightColorPalette(restoreFocus = false) {
+  if (highlightColorPalette.hidden) return;
+  highlightColorPalette.hidden = true;
+  highlightColorPickerTrigger.setAttribute("aria-expanded", "false");
+  if (restoreFocus) highlightColorPickerTrigger.focus();
+}
+
+function selectHighlightColor(color) {
+  applyInlineStyle("background-color", color);
+  closeHighlightColorPalette(true);
   finishFormatSheetIfOpen();
 }
 
@@ -243,6 +320,14 @@ createTextColorGrid(themeColorGrid, [
   }))),
 ]);
 createTextColorGrid(standardColorGrid, [NOTE_STANDARD_COLORS]);
+createTextColorGrid(highlightThemeColorGrid, [
+  NOTE_THEME_COLORS,
+  ...NOTE_THEME_TINTS.map(({ amount, label, target = "#FFFFFF" }) => NOTE_THEME_COLORS.map((color) => ({
+    label: `${color.label}, ${label}`,
+    value: mixHexColors(color.value, target, amount),
+  }))),
+], selectHighlightColor);
+createTextColorGrid(highlightStandardColorGrid, [NOTE_STANDARD_COLORS], selectHighlightColor);
 
 function getEditorSelectionRange() {
   const selection = window.getSelection();
@@ -555,7 +640,8 @@ function applyNoteWideInlineStyle(property, value) {
     });
   }
 
-  noteContent.style.setProperty(property, value);
+  if (property === "background-color" && textNodes.length > 0) noteContent.style.removeProperty(property);
+  else noteContent.style.setProperty(property, value);
   restoreNoteSelectionState(selectionState);
   noteContent.dispatchEvent(new Event("input", { bubbles: true }));
 }
@@ -563,11 +649,13 @@ function applyNoteWideInlineStyle(property, value) {
 function syncNoteWideFormattingToTypedText() {
   const selectionState = captureNoteSelectionState();
   let marker = noteContent.querySelector('span[data-note-format="true"]');
-  if (!marker && (noteContent.style.fontFamily || noteContent.style.fontSize)) {
+  if (!marker && (noteContent.style.fontFamily || noteContent.style.fontSize || noteContent.style.fontStyle || noteContent.style.backgroundColor)) {
     marker = document.createElement("span");
     marker.dataset.noteFormat = "true";
     if (noteContent.style.fontFamily) marker.style.fontFamily = noteContent.style.fontFamily;
     if (noteContent.style.fontSize) marker.style.fontSize = noteContent.style.fontSize;
+    if (noteContent.style.fontStyle) marker.style.fontStyle = noteContent.style.fontStyle;
+    if (noteContent.style.backgroundColor) marker.style.backgroundColor = noteContent.style.backgroundColor;
     noteContent.append(marker);
   }
   if (!marker) return;
@@ -585,6 +673,8 @@ function syncNoteWideFormattingToTypedText() {
     wrapper.dataset.noteFormat = "true";
     if (marker.style.fontFamily) wrapper.style.fontFamily = marker.style.fontFamily;
     if (marker.style.fontSize) wrapper.style.fontSize = marker.style.fontSize;
+    if (marker.style.fontStyle) wrapper.style.fontStyle = marker.style.fontStyle;
+    if (marker.style.backgroundColor) wrapper.style.backgroundColor = marker.style.backgroundColor;
     textNode.replaceWith(wrapper);
     wrapper.append(textNode);
   });
@@ -599,15 +689,7 @@ function applyToggleFormat(command) {
   }
   if (range.collapsed) return;
 
-  if (command === "italic") {
-    restoreEditorSelection(range);
-    if (!document.execCommand("italic", false)) return;
-    saveEditorSelection();
-    noteContent.dispatchEvent(new Event("input", { bubbles: true }));
-    return;
-  }
-
-  const tagNames = command === "bold" ? ["B", "STRONG"] : command === "italic" ? ["I", "EM"] : ["U"];
+  const tagNames = command === "bold" ? ["B", "STRONG"] : ["U"];
   const alreadyFormatted = isRangeFormatted(range, tagNames);
   const sharedWrapper = alreadyFormatted
     ? getFormattingAncestor(range.startContainer, tagNames)
@@ -654,7 +736,7 @@ function applyToggleFormat(command) {
       range.setEndAfter(lastSelected);
     }
   } else {
-    const wrapper = document.createElement(command === "bold" ? "strong" : command === "italic" ? "em" : "u");
+    const wrapper = document.createElement(command === "bold" ? "strong" : "u");
     wrapper.append(contents);
     range.insertNode(wrapper);
     range.selectNodeContents(wrapper);
@@ -667,13 +749,23 @@ function applyToggleFormat(command) {
 }
 
 function rangeHasFormat(range, command) {
-  const tagNames = command === "bold" ? ["B", "STRONG"] : command === "italic" ? ["I", "EM"] : ["U"];
+  const tagNames = command === "bold" ? ["B", "STRONG"] : ["U"];
   return isRangeFormatted(range, tagNames);
 }
 
 function updateFormatToolbarState() {
-  if (!fontSizeDialog.open) return;
   const range = getEditorSelectionRange() || savedEditorSelection;
+  const rangeStyle = range ? getComputedStyle(range.commonAncestorContainer instanceof Element
+    ? range.commonAncestorContainer
+    : range.commonAncestorContainer.parentElement || noteContent) : getComputedStyle(noteContent);
+  const backgroundColor = normalizeColorToHex(getExplicitTextBackgroundColor(range) || rangeStyle.backgroundColor) || "";
+  highlightColorCurrentSwatch.style.setProperty("--current-color", backgroundColor || "transparent");
+  highlightColorInput.value = backgroundColor || "#FFFF00";
+  resetHighlightColor.setAttribute("aria-pressed", String(!backgroundColor));
+  highlightColorPalette.querySelectorAll(".format-color-swatch").forEach((swatch) => {
+    swatch.setAttribute("aria-pressed", String(Boolean(backgroundColor && swatch.dataset.color === backgroundColor)));
+  });
+  if (!fontSizeDialog.open) return;
   const parent = range?.commonAncestorContainer;
   const element = parent instanceof Element ? parent : parent?.parentElement;
   const style = element && noteContent.contains(element) ? getComputedStyle(element) : null;
@@ -728,6 +820,7 @@ function updateNoteFormatSettings() {
   if (!note) {
     noteContent.style.removeProperty("font-family");
     noteContent.style.removeProperty("font-size");
+    highlightColorPickerTrigger.disabled = true;
     setShareSelectValue("fontFamilySelect", NOTE_FONT_FAMILIES[0]);
     setShareSelectValue("fontSizeSelect", "16px");
     return;
@@ -747,10 +840,10 @@ function updateNoteFormatSettings() {
   if (canvasTextColor) canvasTextColor.value = formatValues.color;
   document.getElementById("canvasTextColorSwatch")?.style.setProperty("--current-color", formatValues.color);
   document.getElementById("canvasBold")?.setAttribute("aria-pressed", String(noteContent.style.fontWeight === "bold" || parseInt(getComputedStyle(noteContent).fontWeight, 10) >= 700));
-  document.getElementById("canvasItalic")?.setAttribute("aria-pressed", String(noteContent.style.fontStyle === "italic"));
   document.getElementById("canvasUnderline")?.setAttribute("aria-pressed", String(noteContent.style.textDecoration?.includes("underline") || false));
   const editable = canEditNote(note);
-  ["canvasFontFamily", "canvasFontSize", "canvasBold", "canvasItalic", "canvasTextColor"].forEach((id) => {
+  highlightColorPickerTrigger.disabled = !editable;
+  ["canvasFontFamily", "canvasFontSize", "canvasBold", "canvasTextColor"].forEach((id) => {
     const control = document.getElementById(id);
     if (control) control.disabled = !editable;
   });
@@ -807,10 +900,11 @@ function openFormatDialog(selectionToolbar = false, noteWideFormat = false) {
   noteWideFormatMode = noteWideFormat;
   formatStyleField.hidden = noteWideFormat;
   formatColorField.hidden = noteWideFormat;
+  formatHighlightField.hidden = noteWideFormat;
   fontSizeDialogTitle.textContent = noteWideFormat ? "Formato de la nota activa" : "Formato de texto";
   formatDialogDescription.textContent = noteWideFormat
     ? "Elige la fuente y el tamaño para todo el contenido de esta nota."
-    : "Elige la fuente, el tamaño, el estilo y el color del texto seleccionado.";
+    : "Elige la fuente, el tamaño, el estilo, el color y el resaltado del texto seleccionado.";
   settingsMenu.hidden = true;
   settingsButton.setAttribute("aria-expanded", "false");
   selectionToolbarMode = selectionToolbar;
@@ -827,6 +921,10 @@ function openFormatDialog(selectionToolbar = false, noteWideFormat = false) {
       positionSelectionFormatToolbar();
     });
   } else fontSizeDialog.showModal();
+  syncCanvasTextColorPicker();
+  syncCanvasHighlightPicker();
+  syncTextColorPaletteContainer();
+  syncHighlightColorPaletteContainer();
   updateFormatToolbarState();
   if (noteWideFormat) {
     const formatValues = getNoteWideFormatValues();
@@ -1105,8 +1203,14 @@ if (!("focusGroup" in HTMLElement.prototype)) {
   });
 }
 
+textColorPickerTrigger.addEventListener("pointerdown", (event) => {
+  const range = getEditorSelectionRange();
+  savedEditorSelection = range && !range.collapsed ? range.cloneRange() : null;
+  event.preventDefault();
+});
 textColorPickerTrigger.addEventListener("click", openTextColorPalette);
 const canvasTextColorPickerSlot = document.getElementById("canvasTextColorPickerSlot");
+const canvasHighlightPickerSlot = document.getElementById("canvasHighlightPickerSlot");
 const canvasFormatControls = Array.from(document.querySelectorAll(".canvas-format-control"));
 const canvasFormatTrigger = document.getElementById("canvasFormatTrigger");
 
@@ -1134,12 +1238,26 @@ function syncCanvasTextColorPicker() {
   }
 }
 
+function syncCanvasHighlightPicker() {
+  if (!highlightColorPicker || !canvasHighlightPickerSlot || !formatHighlightPickerSlot) return;
+  if (fontSizeDialog.open) {
+    formatHighlightPickerSlot.append(highlightColorPicker);
+    highlightColorPicker.classList.remove("canvas-format-nav__color-picker");
+  } else if (window.innerWidth > 600) {
+    canvasHighlightPickerSlot.append(highlightColorPicker);
+    highlightColorPicker.classList.add("canvas-format-nav__color-picker");
+  } else {
+    formatHighlightPickerSlot.append(highlightColorPicker);
+    highlightColorPicker.classList.remove("canvas-format-nav__color-picker");
+  }
+}
+
 syncCanvasTextColorPicker();
+syncCanvasHighlightPicker();
 window.addEventListener("resize", syncCanvasTextColorPicker);
-fontSizeDialog.append(textColorPalette);
-window.requestAnimationFrame(() => {
-  if (textColorPalette.parentElement !== fontSizeDialog) fontSizeDialog.append(textColorPalette);
-});
+window.addEventListener("resize", syncCanvasHighlightPicker);
+syncTextColorPaletteContainer();
+syncHighlightColorPaletteContainer();
 
 resetTextColor.addEventListener("pointerdown", (event) => event.preventDefault());
 resetTextColor.addEventListener("click", () => selectTextColor(""));
@@ -1161,13 +1279,45 @@ textColorPalette.addEventListener("focusout", () => {
     if (!textColorPicker.contains(document.activeElement) && !textColorPalette.contains(document.activeElement)) closeTextColorPalette();
   });
 });
+highlightColorPickerTrigger.addEventListener("pointerdown", (event) => {
+  const range = getEditorSelectionRange();
+  savedEditorSelection = range && !range.collapsed ? range.cloneRange() : null;
+  event.preventDefault();
+});
+highlightColorPickerTrigger.addEventListener("click", openHighlightColorPalette);
+resetHighlightColor.addEventListener("pointerdown", (event) => event.preventDefault());
+resetHighlightColor.addEventListener("click", () => selectHighlightColor(""));
+highlightThemeColorGrid.addEventListener("keydown", navigateTextColorGrid);
+highlightStandardColorGrid.addEventListener("keydown", navigateTextColorGrid);
+highlightColorInput.addEventListener("input", () => applyInlineStyle("background-color", highlightColorInput.value));
+highlightColorInput.addEventListener("change", () => {
+  closeHighlightColorPalette(true);
+  finishFormatSheetIfOpen();
+});
+highlightColorPalette.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  event.preventDefault();
+  event.stopPropagation();
+  closeHighlightColorPalette(true);
+});
+highlightColorPalette.addEventListener("focusout", () => {
+  window.setTimeout(() => {
+    if (!highlightColorPicker.contains(document.activeElement)
+      && !highlightColorPalette.contains(document.activeElement)) closeHighlightColorPalette();
+  });
+});
 document.addEventListener("click", (event) => {
   if (!textColorPicker.contains(event.target) && !textColorPalette.contains(event.target)) closeTextColorPalette();
+  if (!highlightColorPicker.contains(event.target) && !highlightColorPalette.contains(event.target)) closeHighlightColorPalette();
 });
 window.addEventListener("resize", positionTextColorPalette);
+window.addEventListener("resize", positionHighlightColorPalette);
 window.addEventListener("scroll", positionTextColorPalette, true);
+window.addEventListener("scroll", positionHighlightColorPalette, true);
 window.visualViewport?.addEventListener("resize", positionTextColorPalette);
+window.visualViewport?.addEventListener("resize", positionHighlightColorPalette);
 window.visualViewport?.addEventListener("scroll", positionTextColorPalette);
+window.visualViewport?.addEventListener("scroll", positionHighlightColorPalette);
 formatToolbar.querySelectorAll("[data-format-command]").forEach((button) => {
   button.addEventListener("pointerdown", (event) => {
     const range = getEditorSelectionRange();
@@ -1255,6 +1405,7 @@ if (!("focusGroup" in HTMLElement.prototype)) {
 
 function closeFormatDialog(saveChanges, restoreEditorFocus = true) {
   closeTextColorPalette();
+  closeHighlightColorPalette();
   const contentChanged = noteContent.innerHTML !== pendingFormatContent;
   const selectionToRestore = saveChanges ? savedEditorSelection : pendingEditorSelection;
   if (saveChanges && contentChanged) scheduleNoteSave();
@@ -1270,13 +1421,17 @@ function closeFormatDialog(saveChanges, restoreEditorFocus = true) {
   noteWideFormatMode = false;
   formatStyleField.hidden = false;
   formatColorField.hidden = false;
+  formatHighlightField.hidden = false;
   fontSizeDialogTitle.textContent = "Formato de texto";
-  formatDialogDescription.textContent = "Elige la fuente, el tamaño, el estilo y el color del texto seleccionado.";
+  formatDialogDescription.textContent = "Elige la fuente, el tamaño, el estilo, el color y el resaltado del texto seleccionado.";
   fontSizeDialog.classList.remove("is-selection-toolbar");
   fontSizeDialog.style.removeProperty("left");
   fontSizeDialog.style.removeProperty("top");
   fontSizeDialog.close();
+  syncTextColorPaletteContainer();
+  syncHighlightColorPaletteContainer();
   syncCanvasTextColorPicker();
+  syncCanvasHighlightPicker();
   updateNoteFormatSettings();
   if (restoreEditorFocus && currentNote()) {
     noteContent.focus({ preventScroll: true });
@@ -1406,12 +1561,6 @@ document.getElementById("canvasBold")?.addEventListener("click", () => {
   if (range && !range.collapsed) applyToggleFormat("bold");
   else setCanvasNoteStyle("fontWeight", "bold", "normal");
 });
-document.getElementById("canvasItalic")?.addEventListener("click", () => {
-  const range = getEditorSelectionRange();
-  if (range && !range.collapsed) applyToggleFormat("italic");
-  else setCanvasNoteStyle("fontStyle", "italic", "normal");
-});
-
 initializeShareSelect("shareUsername", "Selecciona un usuario", []);
 initializeShareSelect("sharePermission", "Selecciona un permiso", [
   { value: "view", label: "Solo lectura" },

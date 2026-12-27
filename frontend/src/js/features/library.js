@@ -335,10 +335,17 @@ function moveNoteFindMatch(direction) {
 }
 
 async function handleGlobalKeydown(event) {
+  const focusedElement = document.activeElement;
+  const historyShortcutAllowed = focusedElement === noteTitle
+    || focusedElement === noteContent
+    || (!(focusedElement instanceof HTMLInputElement)
+      && !(focusedElement instanceof HTMLTextAreaElement)
+      && !(focusedElement instanceof HTMLElement && focusedElement.isContentEditable));
   if (
     (event.ctrlKey || event.metaKey)
     && !event.altKey
     && event.key.toLowerCase() === "z"
+    && historyShortcutAllowed
     && activeSection === "editor"
     && !shareDialog.open
     && !confirmDialog.open
@@ -369,6 +376,7 @@ async function handleGlobalKeydown(event) {
     (event.ctrlKey || event.metaKey)
     && !event.altKey
     && event.key.toLowerCase() === "y"
+    && historyShortcutAllowed
     && activeSection === "editor"
     && !shareDialog.open
     && !confirmDialog.open

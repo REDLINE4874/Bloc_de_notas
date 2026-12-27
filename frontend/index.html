@@ -147,7 +147,7 @@
                 <div class="share-select__options" id="canvasFontSizeOptions" role="listbox" aria-label="Tamaño del lienzo" hidden></div>
               </div>
             <button class="canvas-format-control canvas-format-nav__style" id="canvasBold" type="button" aria-label="Negrita" aria-pressed="false"><strong>B</strong></button>
-            <button class="canvas-format-control canvas-format-nav__style canvas-format-nav__italic" id="canvasItalic" type="button" aria-label="Cursiva" aria-pressed="false">I</button>
+            <div id="canvasHighlightPickerSlot" class="canvas-format-control canvas-format-nav__color-picker-slot"></div>
             <div id="canvasTextColorPickerSlot" class="canvas-format-control canvas-format-nav__color-picker-slot"></div>
             <button class="canvas-format-nav-trigger" id="canvasFormatTrigger" type="button" aria-label="Abrir formato" title="Formato" hidden>
               <span class="material-symbols-outlined" aria-hidden="true">format_color_text</span>
@@ -426,7 +426,7 @@
 
     <dialog class="format-dialog" id="fontSizeDialog" aria-labelledby="fontSizeDialogTitle" aria-describedby="formatDialogDescription">
       <h2 id="fontSizeDialogTitle">Formato de texto</h2>
-      <p class="format-dialog__intro" id="formatDialogDescription">Elige la fuente, el tamaño, el estilo y el color del texto seleccionado.</p>
+      <p class="format-dialog__intro" id="formatDialogDescription">Elige la fuente, el tamaño, el estilo, el color y el resaltado del texto seleccionado.</p>
       <div class="format-toolbar" id="formatToolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Formato de texto" aria-controls="noteContent">
         <div class="format-toolbar__group" role="group" aria-label="Fuente y tamaño">
           <div class="format-toolbar__field">
@@ -456,8 +456,35 @@
           <span class="format-toolbar__field-label">Estilo</span>
           <div class="format-toolbar__group" role="group" aria-label="Estilo">
             <button class="format-toolbar__button" type="button" data-format-command="bold" aria-label="Negrita" aria-pressed="false" title="Negrita"><strong>N</strong></button>
-            <button class="format-toolbar__button format-toolbar__button--italic" type="button" data-format-command="italic" aria-label="Cursiva" aria-pressed="false" title="Cursiva">C</button>
+            <div class="format-color-picker format-color-picker--highlight" id="highlightColorPicker">
+              <button class="format-color-picker__trigger" id="highlightColorPickerTrigger" type="button" aria-label="Color de resaltado" aria-expanded="false" aria-controls="highlightColorPalette">
+                <span class="material-symbols-outlined" id="highlightColorCurrentSwatch" aria-hidden="true">format_color_fill</span>
+              </button>
+              <div class="format-color-palette" id="highlightColorPalette" role="group" aria-label="Colores de resaltado" hidden>
+                <button class="format-color-palette__automatic" id="resetHighlightColor" type="button" aria-pressed="true">
+                  <span class="format-color-palette__automatic-swatch format-color-palette__automatic-swatch--empty" aria-hidden="true"></span>
+                  <span>Sin relleno</span>
+                </button>
+                <section class="format-color-palette__section" aria-labelledby="highlightThemeColorHeading">
+                  <h3 class="format-color-palette__heading" id="highlightThemeColorHeading">Colores del tema</h3>
+                  <div class="format-color-grid" id="highlightThemeColorGrid" role="grid" aria-label="Colores del tema"></div>
+                </section>
+                <section class="format-color-palette__section" aria-labelledby="highlightStandardColorHeading">
+                  <h3 class="format-color-palette__heading" id="highlightStandardColorHeading">Colores estándar</h3>
+                  <div class="format-color-grid" id="highlightStandardColorGrid" role="grid" aria-label="Colores estándar"></div>
+                </section>
+                <label class="format-color-palette__more" for="highlightColorInput">
+                  <span class="material-symbols-outlined" aria-hidden="true">palette</span>
+                  <span>Más colores...</span>
+                  <input id="highlightColorInput" type="color" value="#FFFF00" aria-label="Más colores de relleno" />
+                </label>
+              </div>
+            </div>
           </div>
+        </div>
+        <div class="format-toolbar__field" id="formatHighlightField">
+          <span class="format-toolbar__field-label">Resaltar texto</span>
+          <div id="formatHighlightPickerSlot"></div>
         </div>
         <div class="format-toolbar__field" id="formatColorField">
           <span class="format-toolbar__field-label">Color de fuente</span>
